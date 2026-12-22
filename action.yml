@@ -23,6 +23,12 @@ inputs:
   sarif:
     description: Path for a SARIF 2.1.0 log
     default: ""
+  html-report:
+    description: Path for a self-contained HTML evidence report (no scripts, no network requests)
+    default: ""
+  markdown-report:
+    description: Path for a Markdown evidence report, for the job summary or a pull request comment
+    default: ""
   strict:
     description: Set to true to also fail when a check could not run on the input
     default: "false"
@@ -38,6 +44,8 @@ runs:
         CSC_PAGE_URL: ${{ inputs.page-url }}
         CSC_CSV: ${{ inputs.csv }}
         CSC_SARIF: ${{ inputs.sarif }}
+        CSC_HTML_REPORT: ${{ inputs.html-report }}
+        CSC_MARKDOWN_REPORT: ${{ inputs.markdown-report }}
         CSC_STRICT: ${{ inputs.strict }}
       run: |
         args=()
@@ -46,6 +54,8 @@ runs:
         if [ -n "$CSC_PAGE_URL" ]; then args+=("--page-url=$CSC_PAGE_URL"); fi
         if [ -n "$CSC_CSV" ]; then args+=("--csv=$CSC_CSV"); fi
         if [ -n "$CSC_SARIF" ]; then args+=("--sarif=$CSC_SARIF"); fi
+        if [ -n "$CSC_HTML_REPORT" ]; then args+=("--html-report=$CSC_HTML_REPORT"); fi
+        if [ -n "$CSC_MARKDOWN_REPORT" ]; then args+=("--markdown-report=$CSC_MARKDOWN_REPORT"); fi
         case "$CSC_STRICT" in
           true) args+=(--strict) ;;
           false | "") ;;

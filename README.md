@@ -14,7 +14,8 @@ You need Python 3.9 or later.
 python3 checkout_script_check.py current.har \
   --baseline approved.har \
   --allowlist allowlist.txt \
-  --csv script-inventory.csv
+  --csv script-inventory.csv \
+  --html-report evidence.html
 ```
 
 | Exit code | Meaning |
@@ -55,7 +56,17 @@ https://static.shop.example/checkout/*
 sha384-<64 characters from the inventory CSV>
 ```
 
-URLs match exactly, including the query string. `*` is accepted only at the end, after the host and a slash. Inline scripts are checked against the allowlist only when it has at least one `sha384-` entry. A JSON array, or `{"allowed_scripts": [...]}`, also works.
+To record why a script is approved, add white space, `#` and the reason after the entry:
+
+```text
+https://js.psp.example/v3/sdk.js # Card SDK of our PSP, change CHG-1042
+https://static.shop.example/checkout/* # First-party checkout bundles
+sha384-<64 characters> # Inline boot script, reviewed 2026-12
+```
+
+The reason appears in the justification column of the CSV and in the evidence reports. If several entries match a script, the note on the exact URL is used, and otherwise the note on the first matching `/*` entry. A script inside an approved frame takes the note of the frame unless it has its own entry. A `#` with no white space before it is still part of the URL, and a line that starts with `#` is still a comment that applies to nothing.
+
+URLs match exactly, including the query string. `*` is accepted only at the end, after the host and a slash. Inline scripts are checked against the allowlist only when it has at least one `sha384-` entry. A JSON array, or `{"allowed_scripts": [...]}`, also works. In JSON, an entry can be a string or `{"url": "...", "justification": "..."}`.
 
 ## What it reports
 
@@ -79,9 +90,32 @@ A missing CSP or SRI attribute is not by itself a PCI DSS violation. The standar
 |---|---|
 | `--csv FILE` | Script inventory: `url,kind,authorized,sri_attribute,observed_sha384,business_justification_placeholder` |
 | `--sarif FILE` | SARIF 2.1.0 log |
+| `--html-report FILE` | Evidence report as one HTML file |
+| `--markdown-report FILE` | Evidence report as GitHub-flavored Markdown |
 | `--json` | Full report on standard output |
 
-Use `-` as the file name to write CSV or SARIF to standard output. The justification column is a placeholder. A person has to write the business or technical reason for each script.
+Use `-` as the file name to write one of these to standard output. The justification column holds the note from the allowlist. Where there is none it holds a placeholder, and a person has to write the business or technical reason for that script.
+
+### Evidence reports
+
+`--html-report` writes one file for a reviewer or assessor. It has no scripts, no links, no images and one inline style sheet, and its own Content-Security-Policy allows nothing else, so opening it makes no network request. Print it or save it as PDF from the browser (A4 landscape).
+
+It contains:
+
+1. Result, with the number of findings and of checks that did not run
+2. How the report was produced: time, tool version, the SHA-256 of each input file, and the capture time and recorder named in the HAR
+3. Scope and limits
+4. The 6.4.3 script inventory: URL, kind, allowlist status, SRI attribute, observed SHA-384, justification, findings
+5. Cross-origin frames, each with the scripts requested inside it
+6. The 11.6.1 comparison: every security header with its baseline and current value, and the script and frame differences
+7. All findings, checks that did not run, and notes
+8. A review record to sign
+
+`--markdown-report` writes the same result for a job summary or a pull request comment. Each table shows at most 200 rows and says so when it cuts; the HTML report and the CSV always list everything.
+
+Text from the capture and the allowlist is untrusted. In HTML it is escaped. In Markdown it is placed in code spans, so GitHub does not turn it into links, images, mentions or issue references. Control characters, and `|` in Markdown, are written as `\uXXXX`.
+
+Set `SOURCE_DATE_EPOCH` to fix the report time for reproducible output.
 
 If one HAR covers several pages, select the payment page with `--page-url`.
 
@@ -100,16 +134,23 @@ steps:
       allowlist: security/allowlist.txt
       csv: script-inventory.csv
       sarif: checkout-scripts.sarif
+      html-report: checkout-evidence.html
+      markdown-report: checkout-evidence.md
       strict: "true"
+  - if: always()
+    run: cat checkout-evidence.md >> "$GITHUB_STEP_SUMMARY"
 ```
 
-Do not upload HAR files as public build artifacts. The CSV, SARIF and log contain full script URLs, including query strings.
+Do not upload HAR files as public build artifacts. The CSV, SARIF, reports and log contain full script URLs, including query strings. The reports also contain the security header values and the paths of the input files.
 
 ## Limits
 
 - One capture shows one session. Scripts that load only for some visitors, regions or steps appear only if the capture includes them.
 - Code created with `eval`, or inline scripts inserted into the DOM at runtime, does not appear in a HAR.
 - Scripts from every document in the HAR are listed, including iframes. Inline scripts and tags are read from the main document only.
+- A cross-origin frame is checked by its URL and origin. A change to the content of an approved frame, or to the scripts requested inside it, changes the hashes in the inventory but is not reported as a finding.
+- An `<iframe srcdoc>` causes no request, so it does not appear in a HAR, and scripts inside it are not listed.
+- A capture recorded with a warm cache has `304 Not Modified` responses without bodies. Those scripts are listed as `NOT CHECKED`. Record with the cache disabled.
 - Inline scripts that contain per-request data always differ from the baseline. Move the data to a JSON block, which is not treated as a script.
 - Script URLs that change on each request or release appear as one added and one removed script.
 - Hashes come from the body stored in the HAR. A recorder that truncates or re-encodes bodies changes the hash.
