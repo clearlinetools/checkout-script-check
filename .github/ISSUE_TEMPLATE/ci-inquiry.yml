@@ -1,0 +1,57 @@
+name: "Ask about a paid option"
+description: "Tell us about your payment page reviews. This is a question, not an order, and the Action stays free."
+title: "Request: "
+labels: ["request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Do not paste HAR files, private code, payment page URLs, tokens, credentials, or customer or personal data. To ask in private, email `clearline-tools@agentmail.to`.
+
+        Both plans are proposals. Neither exists yet, and no order or payment is taken here. This inquiry period closes 2027-01-05 08:45 UTC.
+  - type: dropdown
+    id: plan
+    attributes:
+      label: "Which plan are you asking about?"
+      options:
+        - "One-time audit pass ($79)"
+        - "Annual CI ($149/year)"
+        - "Not sure yet"
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: "How often would you check payment pages per month?"
+      options:
+        - "Once, for a single review"
+        - "1 to 4 times"
+        - "5 to 30 times"
+        - "More than 30 times"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: "Where would it run?"
+      options:
+        - "GitHub Actions"
+        - "Another CI system"
+        - "On a local machine, as a manual review"
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: "What recent script or header change was hard to catch or document?"
+      description: "Describe it in your own words. Do not describe an unfixed security problem here, and leave out store names and URLs."
+      placeholder: "Example: a tag manager added a script, and we had no record of who approved it."
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: "Before you post"
+      options:
+        - label: "I understand this issue is public. It contains no HAR files, private code, payment page URLs, credentials, or customer or personal data."
+          required: true
