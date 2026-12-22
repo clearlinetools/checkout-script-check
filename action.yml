@@ -1,0 +1,54 @@
+name: Checkout Script Check
+description: Offline script and header checks on payment-page HAR files, mapped to PCI DSS v4.0.1 Requirements 6.4.3 and 11.6.1.
+author: Clearline Tools
+branding:
+  icon: shield
+  color: green
+inputs:
+  current:
+    description: HAR 1.2 capture of the payment page, or saved HTML
+    required: true
+  baseline:
+    description: Approved earlier capture for the 11.6.1 comparison
+    default: ""
+  allowlist:
+    description: File with approved script URLs, one per line or JSON
+    default: ""
+  page-url:
+    description: Payment page URL, when the HAR has several pages or the input is HTML
+    default: ""
+  csv:
+    description: Path for the script inventory CSV
+    default: ""
+  sarif:
+    description: Path for a SARIF 2.1.0 log
+    default: ""
+  strict:
+    description: Set to true to also fail when a check could not run on the input
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Check payment page scripts and headers
+      shell: bash
+      env:
+        CSC_CURRENT: ${{ inputs.current }}
+        CSC_BASELINE: ${{ inputs.baseline }}
+        CSC_ALLOWLIST: ${{ inputs.allowlist }}
+        CSC_PAGE_URL: ${{ inputs.page-url }}
+        CSC_CSV: ${{ inputs.csv }}
+        CSC_SARIF: ${{ inputs.sarif }}
+        CSC_STRICT: ${{ inputs.strict }}
+      run: |
+        args=()
+        if [ -n "$CSC_BASELINE" ]; then args+=("--baseline=$CSC_BASELINE"); fi
+        if [ -n "$CSC_ALLOWLIST" ]; then args+=("--allowlist=$CSC_ALLOWLIST"); fi
+        if [ -n "$CSC_PAGE_URL" ]; then args+=("--page-url=$CSC_PAGE_URL"); fi
+        if [ -n "$CSC_CSV" ]; then args+=("--csv=$CSC_CSV"); fi
+        if [ -n "$CSC_SARIF" ]; then args+=("--sarif=$CSC_SARIF"); fi
+        case "$CSC_STRICT" in
+          true) args+=(--strict) ;;
+          false | "") ;;
+          *) echo "error: strict must be true or false" >&2; exit 2 ;;
+        esac
+        python3 -I -B "$GITHUB_ACTION_PATH/checkout_script_check.py" "${args[@]}" -- "$CSC_CURRENT"
