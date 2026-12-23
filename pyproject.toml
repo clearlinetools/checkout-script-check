@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "checkout-script-check"
+dynamic = ["version"]
+description = "Offline script and security-header evidence checks for payment pages from a HAR capture, mapped to PCI DSS v4.0.1 Requirements 6.4.3 and 11.6.1."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Clearline Tools" }]
+keywords = ["pci-dss", "har", "csp", "sri", "payment-page", "security", "sarif"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/clearlinetools/checkout-script-check"
+Source = "https://github.com/clearlinetools/checkout-script-check"
+Issues = "https://github.com/clearlinetools/checkout-script-check/issues"
+
+[project.scripts]
+checkout-script-check = "checkout_script_check:main"
+
+[tool.setuptools]
+py-modules = ["checkout_script_check"]
+
+[tool.setuptools.dynamic]
+version = { attr = "checkout_script_check.__version__" }

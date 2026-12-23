@@ -165,3 +165,23 @@ python3 -B -m unittest test_checkout_script_check.py
 
 - [Browser version](https://clearlinetools.github.io/checkout-script-pack-lab.html), which runs locally with no install
 - [Benchmark](https://github.com/clearlinetools/clearlinetools.github.io/tree/main/benchmarks/checkout-script-check): 30 controlled HAR captures and the comparison script
+
+## pre-commit
+
+Run the check with [pre-commit](https://pre-commit.com) whenever a `.har` file in the repository changes:
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/clearlinetools/checkout-script-check
+    rev: v0.2.1
+    hooks:
+      - id: checkout-script-check
+        args: [captures/current.har, --baseline, captures/approved.har, --allowlist, allowlist.txt]
+```
+
+`args` is required. The command reads exactly one capture, so the hook does not pass the staged file names. It runs once, on the capture you name in `args`, when any `.har` file is staged. Without `args` the hook fails with a usage error.
+
+HAR files can contain cookies, tokens and form data. Commit only captures you have sanitized, and treat the repository as you would treat the captures.
+
+The hook reads files only and makes no network requests. The first run installs the hook with pip.

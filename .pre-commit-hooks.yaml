@@ -1,0 +1,12 @@
+# pre-commit hook for checkout-script-check (https://pre-commit.com).
+# pre-commit installs this repository with pip, so pyproject.toml must sit next to this file.
+# The command reads exactly one capture, so the hook does not pass file names.
+# Give the capture path, and --baseline / --allowlist if you use them, in `args:`.
+- id: checkout-script-check
+  name: checkout-script-check
+  description: Offline payment-page script and header checks on one HAR capture named in `args`, mapped to PCI DSS v4.0.1 Requirements 6.4.3 and 11.6.1.
+  entry: checkout-script-check
+  language: python
+  files: \.har$
+  types: [text]
+  pass_filenames: false
