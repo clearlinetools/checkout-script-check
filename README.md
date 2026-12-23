@@ -89,12 +89,36 @@ A missing CSP or SRI attribute is not by itself a PCI DSS violation. The standar
 | Option | Output |
 |---|---|
 | `--csv FILE` | Script inventory: `url,kind,authorized,sri_attribute,observed_sha384,business_justification_placeholder` |
+| `--csv-inventory FILE` | Audit inventory: the `--csv` rows with `initiator_type,initiator_url,initiator_chain,injection_path,justification` (see "Who loaded each script") |
 | `--sarif FILE` | SARIF 2.1.0 log |
 | `--html-report FILE` | Evidence report as one HTML file |
 | `--markdown-report FILE` | Evidence report as GitHub-flavored Markdown |
 | `--json` | Full report on standard output |
 
 Use `-` as the file name to write one of these to standard output. The justification column holds the note from the allowlist. Where there is none it holds a placeholder, and a person has to write the business or technical reason for that script.
+
+### Who loaded each script
+
+Chrome DevTools writes a non-standard `_initiator` object into each entry of the HAR it exports. When the capture has it, every script and frame row also says what loaded it:
+
+| Field | Value |
+|---|---|
+| `initiator_type` | `parser`, `script`, or another type as written in the HAR (`other`, `preload`, `preflight`, ...) |
+| `initiator_url` | The document, for a tag. For a runtime request, the script of the first call frame that has a URL (async parents included), or else `_initiator.url` |
+| `initiator_chain` | The loader, then the loader of that loader, up to a document. Nearest first. At most 16 steps |
+| `injection_path` | `parser`; `first_party_script` when every URL in the chain has the payment page's origin; `third_party_script` when at least one does not; `script_unknown_source`; `other` |
+
+```text
+  FAIL [6.4.3] unauthorized_dynamic_script: https://px.example/pixel.js
+       This script was requested at runtime, has no matching tag in the served HTML, and is not on the allowlist.
+       loaded by: https://cdn.example/tag-loader.js <- https://tags.example/tm.js <- https://shop.example/checkout (third_party_script)
+```
+
+- The fields are in the JSON inventory rows, in the findings `unauthorized_script`, `unauthorized_dynamic_script`, `unauthorized_frame` and `new_script_11_6_1`, in SARIF `properties`, in both evidence reports and in `--csv-inventory`.
+- A script that reached the page through a script from another origin gets the note `third_party_injected_script` with its chain. It is a note, not a finding: an approved tag manager that loads an approved tag is normal.
+- No finding is added or removed by `_initiator`. The codes, targets, details, SARIF fingerprints and exit status are the same with and without it.
+- A HAR without `_initiator` gives the same JSON, `--csv`, SARIF and text output as version 0.2.0. Playwright `recordHar` (checked with 1.63.0) does not write the field. `--csv-inventory` then says `not_recorded`, and the reports say that the data is missing. Inline scripts are `not_applicable`.
+- With Playwright you can add the field yourself: collect `initiator` from the DevTools Protocol event `Network.requestWillBeSent` and store it as `_initiator` on the matching entry.
 
 ### Evidence reports
 
@@ -105,7 +129,7 @@ It contains:
 1. Result, with the number of findings and of checks that did not run
 2. How the report was produced: time, tool version, the SHA-256 of each input file, and the capture time and recorder named in the HAR
 3. Scope and limits
-4. The 6.4.3 script inventory: URL, kind, allowlist status, SRI attribute, observed SHA-384, justification, findings
+4. The 6.4.3 script inventory: URL, kind, allowlist status, SRI attribute, observed SHA-384, justification, what loaded it, findings
 5. Cross-origin frames, each with the scripts requested inside it
 6. The 11.6.1 comparison: every security header with its baseline and current value, and the script and frame differences
 7. All findings, checks that did not run, and notes
@@ -154,6 +178,7 @@ Do not upload HAR files as public build artifacts. The CSV, SARIF, reports and l
 - Inline scripts that contain per-request data always differ from the baseline. Move the data to a JSON block, which is not treated as a script.
 - Script URLs that change on each request or release appear as one added and one removed script.
 - Hashes come from the body stored in the HAR. A recorder that truncates or re-encodes bodies changes the hash.
+- What loaded a script comes from `_initiator`, which the recording browser wrote. It names the file whose code made the request, so a shared loader function is named instead of the code that called it. On the payment page, one URL has one loader per capture: the first loaded request that carries the field. A script requested inside a frame keeps the loader of its own request. It is evidence for a reviewer, not proof of responsibility.
 
 ## Tests
 
@@ -174,7 +199,7 @@ Run the check with [pre-commit](https://pre-commit.com) whenever a `.har` file i
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/clearlinetools/checkout-script-check
-    rev: v0.2.1
+    rev: v0.3.0
     hooks:
       - id: checkout-script-check
         args: [captures/current.har, --baseline, captures/approved.har, --allowlist, allowlist.txt]

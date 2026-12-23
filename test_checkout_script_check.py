@@ -395,7 +395,7 @@ class V020Reports(CliTests):
         self.assertIn(f"<style>{csc.REPORT_CSS}</style>", page)
         text = " ".join(" ".join(doc.text).split())
         for expected in (
-            "FINDINGS: 4", "not a PCI DSS compliance decision", "2026-12-23T04:26:40Z", "checkout-script-check 0.2.0", f"{SHOP}/checkout",
+            "FINDINGS: 4", "not a PCI DSS compliance decision", "2026-12-23T04:26:40Z", "checkout-script-check 0.3.0", f"{SHOP}/checkout",
             hashlib.sha256((self.dir / "current.har").read_bytes()).hexdigest(), "2026-12-22T10:00:00Z", "Recorder <b> 1.0",
             "3. Requirement 6.4.3: scripts on the payment page", "First-party bundle (from the allowlist)", csc.JUSTIFICATION_PLACEHOLDER,
             "4. Cross-origin frames", f"{PSP}/hosted.js", "New origin", "5. Requirement 11.6.1: security headers and script changes",
@@ -492,7 +492,7 @@ class V020Reports(CliTests):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as stop:
             csc.main(["--version"])
-        self.assertEqual((stop.exception.code, out.getvalue()), (0, "checkout-script-check 0.2.0\n"))
+        self.assertEqual((stop.exception.code, out.getvalue()), (0, "checkout-script-check 0.3.0\n"))
 
     def test_action_offers_the_report_inputs(self):
         action = (pathlib.Path(__file__).parent / "action.yml").read_text(encoding="utf-8")
@@ -500,6 +500,199 @@ class V020Reports(CliTests):
         self.assertIn('if [ -n "$CSC_MARKDOWN_REPORT" ]; then args+=("--markdown-report=$CSC_MARKDOWN_REPORT"); fi', action)
         for name in ("html-report", "markdown-report"):
             self.assertRegex(action, rf'  {name}:\n    description: [^\n]+\n    default: ""\n')
+
+
+# ---------- v0.3.0: who loaded each script (HAR _initiator) ----------
+
+TM = "https://tags.example/tm.js"
+PIXEL = "https://evil.example/pixel.js"
+PAGE = f"{SHOP}/checkout"
+
+
+def loaded(entry, initiator):
+    return {**entry, "_initiator": initiator}
+
+
+def by_parser(url=PAGE):
+    return {"type": "parser", "url": url, "lineNumber": 3}
+
+
+def by_script(*urls, parent=None):
+    stack = {"callFrames": [{"functionName": "", "scriptId": "9", "url": u, "lineNumber": 1, "columnNumber": 2} for u in urls]}
+    if parent:
+        stack["parent"] = parent
+    return {"type": "script", "stack": stack}
+
+
+DEFAULT = object()
+
+
+def chain_har(pixel_initiator=DEFAULT, tm_initiator=DEFAULT, extra=()):
+    """The page tags app.js; an inline script adds the tag manager; the tag manager adds the pixel."""
+    scripts = [
+        loaded(script(f"{SHOP}/app.js", APP), by_parser()),
+        loaded(script(TM, "tm"), by_script(PAGE) if tm_initiator is DEFAULT else tm_initiator),
+        loaded(script(PIXEL, "px"), by_script(TM, parent={"description": "PendingScript", "callFrames": [{"url": PAGE}]}) if pixel_initiator is DEFAULT else pixel_initiator),
+        *extra,
+    ]
+    return har(APP_TAG + "<script>boot()</script>", scripts)
+
+
+def rows_by_url(report):
+    return {r["url"]: r for r in report["inventory"]}
+
+
+class V030Initiators(unittest.TestCase):
+    def test_parser_first_party_and_third_party_paths(self):
+        rows = rows_by_url(csc.analyze(chain_har()))
+        self.assertEqual(rows[f"{SHOP}/app.js"], {
+            "url": f"{SHOP}/app.js", "kind": "external_static", "authorized": "not_evaluated", "sri_attribute": sha384(APP), "observed_sha384": sha384(APP),
+            "initiator_type": "parser", "initiator_url": PAGE, "initiator_chain": [PAGE], "injection_path": "parser"})
+        self.assertEqual([rows[TM][k] for k in ("initiator_type", "initiator_url", "initiator_chain", "injection_path")], ["script", PAGE, [PAGE], "first_party_script"])
+        self.assertEqual([rows[PIXEL][k] for k in ("initiator_type", "initiator_url", "initiator_chain", "injection_path")], ["script", TM, [TM, PAGE], "third_party_script"])
+        self.assertNotIn("initiator_type", rows[f"{PAGE}#inline-script-1"])
+
+    def test_unapproved_script_names_its_chain_and_the_finding_is_otherwise_unchanged(self):
+        allow = f"/app.js\n{TM} # tag manager"
+        report = csc.analyze(chain_har(), chain_har(), allow)
+        plain = csc.analyze(har(APP_TAG + "<script>boot()</script>", [script(f"{SHOP}/app.js", APP), script(TM, "tm"), script(PIXEL, "px")]), None, allow)
+        self.assertEqual(codes(report), ["unauthorized_dynamic_script"])
+        finding = report["findings"][0]
+        self.assertEqual((finding["target"], finding["detail"], finding["initiator_chain"], finding["injection_path"]), (PIXEL, "", [TM, PAGE], "third_party_script"))
+        self.assertEqual({k: finding[k] for k in ("code", "requirement", "target", "detail", "message")}, plain["findings"][0])
+        self.assertNotIn("initiator_chain", plain["findings"][0])
+        notes = [(n["target"], n["detail"], n["incomplete"]) for n in report["notices"] if n["code"] == "third_party_injected_script"]
+        self.assertEqual(notes, [(PIXEL, f"{TM} <- {PAGE}", False)])
+        self.assertIn(f"       loaded by: {TM} <- {PAGE} (third_party_script)\n", csc.summary(report))
+        self.assertNotIn("loaded by", csc.summary(plain))
+
+    def test_capture_without_initiator_reports_exactly_as_before(self):
+        plain = har(APP_TAG, [script(f"{SHOP}/app.js", APP), script(TM, "tm")])
+        report = csc.analyze(plain, plain, "/app.js")
+        self.assertNotIn("initiator", json.dumps(report))
+        self.assertEqual(csc.inventory_csv(report).split("\r\n")[0], "url,kind,authorized,sri_attribute,observed_sha384,business_justification_placeholder")
+        rows = list(csv.reader(io.StringIO(csc.audit_inventory_csv(csc.analyze(har(APP_TAG + "<script>x()</script>"))), newline="")))
+        self.assertEqual(rows[0], list(csc.AUDIT_CSV_COLUMNS))
+        self.assertEqual(rows[0][5:], ["initiator_type", "initiator_url", "initiator_chain", "injection_path", "justification"])
+        self.assertEqual([r[5:9] for r in rows[1:]], [["not_recorded", "", "", "not_recorded"], ["not_applicable", "", "", "not_applicable"]])
+
+    def test_async_stack_with_empty_top_frames_reads_the_parent(self):
+        nested = {"type": "script", "stack": {"callFrames": [], "parent": {"description": "Promise.then", "callFrames": [{"url": ""}, {"url": TM}], "parent": {"callFrames": [{"url": PAGE}]}}}}
+        row = rows_by_url(csc.analyze(chain_har(nested)))[PIXEL]
+        self.assertEqual((row["initiator_url"], row["initiator_chain"]), (TM, [TM, PAGE]))
+        deep = {"callFrames": [{"url": TM}]}
+        for _ in range(40):  # Deeper than the tool reads: the source is then unknown, not a crash.
+            deep = {"callFrames": [], "parent": deep}
+        row = rows_by_url(csc.analyze(chain_har({"type": "script", "stack": deep})))[PIXEL]
+        self.assertEqual((row["initiator_url"], row["initiator_chain"], row["injection_path"]), ("", [], "script_unknown_source"))
+
+    def test_module_import_and_extension_initiators(self):
+        row = rows_by_url(csc.analyze(chain_har({"type": "script", "url": f"{SHOP}/app.js#x", "lineNumber": 1})))[PIXEL]
+        self.assertEqual((row["initiator_url"], row["initiator_chain"], row["injection_path"]), (f"{SHOP}/app.js", [f"{SHOP}/app.js", PAGE], "first_party_script"))
+        row = rows_by_url(csc.analyze(chain_har(by_script("chrome-extension://abcdefgh/content.js"))))[PIXEL]
+        self.assertEqual((row["initiator_chain"], row["injection_path"]), (["chrome-extension://abcdefgh/content.js"], "third_party_script"))
+
+    def test_malformed_initiators_are_ignored_or_neutralized(self):
+        for bad in (None, "parser", 7, [], {}, {"type": None}, {"type": 5, "url": PAGE}):
+            with self.subTest(bad=bad):
+                self.assertNotIn("initiator_type", rows_by_url(csc.analyze(chain_har(bad)))[PIXEL])
+        for odd, want in (({"type": "PARSER", "url": PAGE}, ("parser", PAGE, "parser")), ({"type": "<img>", "url": PAGE}, ("other", PAGE, "other")),
+                          ({"type": "preflight", "url": 5, "stack": "x"}, ("preflight", "", "other")), ({"type": "script", "stack": {"callFrames": [None, 3, {"url": None}, {}]}}, ("script", "", "script_unknown_source")),
+                          ({"type": "script", "stack": {"callFrames": {"url": TM}, "parent": []}, "url": TM}, ("script", TM, "third_party_script"))):
+            with self.subTest(odd=odd):
+                row = rows_by_url(csc.analyze(chain_har(odd)))[PIXEL]
+                self.assertEqual((row["initiator_type"], row["initiator_url"], row["injection_path"]), want)
+
+    def test_loops_and_long_chains_end(self):
+        row = rows_by_url(csc.analyze(chain_har(by_script(TM), by_script(PIXEL))))[PIXEL]
+        self.assertEqual((row["initiator_chain"], row["injection_path"]), ([TM], "third_party_script"))
+        self.assertEqual(rows_by_url(csc.analyze(chain_har(by_script(PIXEL))))[PIXEL]["initiator_chain"], [])
+        hops = [loaded(script(f"https://t{i}.example/h.js", str(i)), by_script(f"https://t{i - 1}.example/h.js" if i else PAGE)) for i in range(30)]
+        chain = rows_by_url(csc.analyze(har(APP_TAG, hops)))["https://t29.example/h.js"]["initiator_chain"]
+        self.assertEqual((len(chain), chain[0]), (csc.MAX_CHAIN, "https://t28.example/h.js"))
+
+    def test_first_loaded_request_speaks_for_a_url_and_frames_get_their_own_document(self):
+        again = loaded(script(PIXEL, "px"), by_script(f"{SHOP}/app.js"))
+        failed = loaded(script("https://late.example/x.js", "", status=404), by_script(TM))
+        frame = {"_resourceType": "document", "_initiator": by_parser(), "request": {"method": "GET", "url": "https://psp.example/fields", "headers": [{"name": "Sec-Fetch-Dest", "value": "iframe"}]},
+                 "response": {"status": 200, "headers": [], "content": {"mimeType": "text/html", "text": "<p>"}}}
+        inside = loaded({**script("https://psp.example/hosted.js", "h"), "request": {"method": "GET", "url": "https://psp.example/hosted.js", "headers": [{"name": "Referer", "value": "https://psp.example/fields"}]}}, by_parser("https://psp.example/fields"))
+        report = csc.analyze(chain_har(extra=[again, failed, frame, inside]))
+        rows = rows_by_url(report)
+        self.assertEqual(rows[PIXEL]["initiator_url"], TM)
+        self.assertNotIn("https://late.example/x.js", rows)
+        self.assertEqual((rows["https://psp.example/fields"]["injection_path"], rows["https://psp.example/hosted.js"]["initiator_chain"], rows["https://psp.example/hosted.js"]["injection_path"]),
+                         ("parser", ["https://psp.example/fields"], "parser"))
+        self.assertEqual([n["target"] for n in report["notices"] if n["code"] == "third_party_injected_script"], [PIXEL])
+
+    def test_the_same_script_in_two_frames_names_each_frame(self):
+        def frame(url):
+            return {"_resourceType": "document", "_initiator": by_parser(), "request": {"method": "GET", "url": url, "headers": [{"name": "Sec-Fetch-Dest", "value": "iframe"}]},
+                    "response": {"status": 200, "headers": [], "content": {"mimeType": "text/html", "text": "<p>"}}}
+
+        def hosted(frame_url, initiator):
+            entry = {**script("https://psp.example/hosted.js", "h"), "request": {"method": "GET", "url": "https://psp.example/hosted.js", "headers": [{"name": "Referer", "value": frame_url}]}}
+            return loaded(entry, initiator) if initiator else entry
+
+        card, cvc, pin = "https://psp.example/card", "https://psp.example/cvc", "https://psp.example/pin"
+        extra = [frame(card), frame(cvc), frame(pin), hosted(card, by_parser(card)), hosted(cvc, by_parser(cvc)), hosted(pin, None), hosted(card, by_script(TM))]
+        rows = [r for r in csc.analyze(chain_har(extra=extra))["inventory"] if r["url"].endswith("/hosted.js")]
+        self.assertEqual([r.get("initiator_chain") for r in rows], [[card], [cvc], None])  # No _initiator on the third request: nothing is borrowed from the others.
+
+    def test_audit_csv_has_the_chain_and_the_justification(self):
+        hostile = by_script("https://tags.example/=cmd.js")
+        report = csc.analyze(chain_har(hostile, extra=[loaded(script("https://tags.example/=cmd.js", "c"), {"type": "=1+1", "url": '=HYPERLINK("x")'})]), None, f"/app.js # checkout bundle\n{TM}")
+        rows = {r[0]: r for r in csv.reader(io.StringIO(csc.audit_inventory_csv(report), newline=""))}
+        self.assertEqual(rows[f"{SHOP}/app.js"][5:], ["parser", PAGE, PAGE, "parser", "checkout bundle"])
+        self.assertEqual(rows[TM][5:], ["script", PAGE, PAGE, "first_party_script", csc.JUSTIFICATION_PLACEHOLDER])
+        self.assertEqual(rows[PIXEL][5:9], ["script", "https://tags.example/=cmd.js", "https://tags.example/=cmd.js <- =HYPERLINK(\"x\")", "third_party_script"])
+        self.assertEqual(rows["https://tags.example/=cmd.js"][5:8], ["other", "'=HYPERLINK(\"x\")", "'=HYPERLINK(\"x\")"])  # Not a URL: kept as written, and shown as text by spreadsheets.
+        self.assertEqual(csc.inventory_csv(report).count("\r\n"), len(report["inventory"]) + 1)
+
+    def test_sarif_keeps_its_fingerprint_and_adds_the_chain(self):
+        allow = f"/app.js\n{TM}"
+        with_chain = csc.sarif(csc.analyze(chain_har(), None, allow), "c.har")["runs"][0]["results"][0]
+        plain = csc.sarif(csc.analyze(har(APP_TAG + "<script>boot()</script>", [script(f"{SHOP}/app.js", APP), script(TM, "tm"), script(PIXEL, "px")]), None, allow), "c.har")["runs"][0]["results"][0]
+        self.assertEqual(with_chain["partialFingerprints"], plain["partialFingerprints"])
+        self.assertEqual(with_chain["properties"], {"initiatorType": "script", "initiatorUrl": TM, "initiatorChain": [TM, PAGE], "injectionPath": "third_party_script"})
+        self.assertEqual(with_chain["message"]["text"], plain["message"]["text"] + f" (loaded by: {TM} <- {PAGE})")
+        self.assertNotIn("properties", plain)
+
+    def test_reports_show_who_loaded_each_script(self):
+        def reports(capture):
+            report, details = csc._analyze(capture, None, f"/app.js\n{TM}", "")
+            pack = csc.evidence(report, details, [], False, "2026-12-23T00:00:00Z")
+            return csc.html_report(pack), csc.markdown_report(pack)
+
+        page, md = reports(chain_har(by_script("https://tags.example/<img src=x onerror=alert(1)>.js")))
+        self.assertIn("Recorded for 3 of 3 script and frame requests (_initiator in the HAR).", page)
+        self.assertIn('<span class="warn">Script from another origin in the chain</span> <code>https://tags.example/%3Cimg%20src=x%20onerror=alert(1)%3E.js</code>', page)
+        self.assertIn(f'<span class="muted">Script from the page&#x27;s own origin</span> <code>{PAGE}</code>', page)
+        self.assertIn('<span class="muted label">not applicable</span>', page)
+        self.assertNotIn("<img", page)
+        self.assertIn("| Loaded by (nearest first) |", md)
+        self.assertIn(f"HTML parser (a tag in a document): `{PAGE}` |", md)
+        page, md = reports(har(APP_TAG, [script(f"{SHOP}/app.js", APP), script(TM, "tm")]))
+        self.assertIn("Not recorded: none of the 2 script and frame requests carries _initiator, so what loaded them is not shown.", page)
+        self.assertIn('<span class="muted label">not recorded</span>', page)
+        self.assertNotIn("| Loaded by (nearest first) |", md)
+        self.assertIn("| Who loaded each script | Not recorded: none of the 2", md)
+
+    def test_cli_writes_the_audit_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture = pathlib.Path(tmp, "c.har")
+            capture.write_text(chain_har(), encoding="utf-8")
+            allow = pathlib.Path(tmp, "allow.txt")
+            allow.write_text(f"/app.js\n{TM} # tag manager, CHG-7\n", encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                status = csc.main([str(capture), "--allowlist", str(allow), "--csv-inventory", str(pathlib.Path(tmp, "audit.csv")), "--csv", str(pathlib.Path(tmp, "plain.csv"))])
+                both = csc.main([str(capture), "--csv-inventory", "-", "--csv", "-"])
+            self.assertEqual((status, both), (1, 2))
+            self.assertIn("loaded by: https://tags.example/tm.js <- https://shop.example/checkout (third_party_script)", out.getvalue())
+            rows = list(csv.reader(pathlib.Path(tmp, "audit.csv").open(newline="", encoding="utf-8")))
+            self.assertEqual(rows[2][5:], ["script", PAGE, PAGE, "first_party_script", "tag manager, CHG-7"])
+            self.assertEqual(pathlib.Path(tmp, "plain.csv").read_bytes().decode("utf-8").split("\r\n")[0], ",".join(csc.CSV_COLUMNS))
 
 
 if __name__ == "__main__":

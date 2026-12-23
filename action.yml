@@ -20,6 +20,9 @@ inputs:
   csv:
     description: Path for the script inventory CSV
     default: ""
+  csv-inventory:
+    description: Path for the audit inventory CSV, the csv rows plus initiator_type, initiator_url, initiator_chain, injection_path and justification
+    default: ""
   sarif:
     description: Path for a SARIF 2.1.0 log
     default: ""
@@ -43,6 +46,7 @@ runs:
         CSC_ALLOWLIST: ${{ inputs.allowlist }}
         CSC_PAGE_URL: ${{ inputs.page-url }}
         CSC_CSV: ${{ inputs.csv }}
+        CSC_CSV_INVENTORY: ${{ inputs.csv-inventory }}
         CSC_SARIF: ${{ inputs.sarif }}
         CSC_HTML_REPORT: ${{ inputs.html-report }}
         CSC_MARKDOWN_REPORT: ${{ inputs.markdown-report }}
@@ -53,6 +57,7 @@ runs:
         if [ -n "$CSC_ALLOWLIST" ]; then args+=("--allowlist=$CSC_ALLOWLIST"); fi
         if [ -n "$CSC_PAGE_URL" ]; then args+=("--page-url=$CSC_PAGE_URL"); fi
         if [ -n "$CSC_CSV" ]; then args+=("--csv=$CSC_CSV"); fi
+        if [ -n "${CSC_CSV_INVENTORY:-}" ]; then args+=("--csv-inventory=$CSC_CSV_INVENTORY"); fi
         if [ -n "$CSC_SARIF" ]; then args+=("--sarif=$CSC_SARIF"); fi
         if [ -n "$CSC_HTML_REPORT" ]; then args+=("--html-report=$CSC_HTML_REPORT"); fi
         if [ -n "$CSC_MARKDOWN_REPORT" ]; then args+=("--markdown-report=$CSC_MARKDOWN_REPORT"); fi

@@ -29,7 +29,7 @@ import sys
 import urllib.parse
 from typing import Any, NamedTuple
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 SECURITY_HEADERS = (
     "content-security-policy",
@@ -41,6 +41,15 @@ SECURITY_HEADERS = (
 )
 CSV_COLUMNS = ("url", "kind", "authorized", "sri_attribute", "observed_sha384", "business_justification_placeholder")
 JUSTIFICATION_PLACEHOLDER = "[TO COMPLETE: written business or technical justification]"
+# --csv-inventory: the same rows as --csv, with who loaded each script (HAR _initiator) and the justification.
+AUDIT_CSV_COLUMNS = ("url", "kind", "authorized", "sri_attribute", "observed_sha384", "initiator_type", "initiator_url", "initiator_chain", "injection_path", "justification")
+INITIATOR_NOT_RECORDED = "not_recorded"  # The capture has no _initiator for this request.
+INITIATOR_NOT_APPLICABLE = "not_applicable"  # Inline scripts are not requests.
+CHAIN_SEPARATOR = " <- "
+MAX_CHAIN = 16  # Longest injection chain that is followed.
+MAX_STACK_DEPTH = 32  # Async parents of one _initiator.stack that are read.
+# Findings that also say what loaded the script or frame, when the capture recorded it.
+CHAIN_FINDINGS = ("unauthorized_script", "unauthorized_dynamic_script", "unauthorized_frame", "new_script_11_6_1")
 
 # Findings make the check fail. The code is stable; the text is guidance.
 FINDINGS: dict[str, tuple[str, str]] = {
@@ -84,6 +93,7 @@ NOTICES: dict[str, tuple[bool, str]] = {
     "cross_origin_frame": (False, "Scripts inside this cross-origin frame are listed for the inventory. They are not checked for SRI or compared with the baseline; that evidence comes from the frame's provider."),
     "script_query_changed": (False, "Only the query string of this script URL changed since the baseline. The body has the same SHA-384."),
     "csp_nonce_reused": (False, "Baseline and current use the same CSP nonce. Two separate page loads should have different nonces."),
+    "third_party_injected_script": (False, "The capture's _initiator data shows that this script was added at runtime through a script from another origin, for example a tag manager. The detail is the chain, nearest loader first. Confirm that each script in the chain is approved to load the next one."),
 }
 
 WS = "\t\n\f\r "
@@ -608,6 +618,7 @@ class Entry(NamedTuple):
     referer: str
     dest: str
     started: str
+    initiator: tuple[str, str] | None = None  # (type, URL of the document or script that made the request), from _initiator
 
     def is_redirect(self) -> bool:
         return 300 <= self.status < 400 and self.status != 304
@@ -638,7 +649,7 @@ class Script(NamedTuple):
 class Frame(NamedTuple):
     url: str
     sha384: str
-    inside: list[tuple[str, str, str]]  # (URL, kind, observed hash) of what was requested from inside the frame
+    inside: list[tuple[str, str, str, Any]]  # (URL, kind, observed hash, who loaded it or None) of what was requested from inside the frame
 
 
 FRAME_DESTS = {"iframe", "frame", "embed", "object", "fencedframe"}
@@ -657,6 +668,7 @@ class Capture:
         self.notices: list[tuple[str, str]] = []
         self.started = ""  # When the page was requested, as written in the HAR.
         self.recorder = ""  # HAR creator and browser, as written in the HAR.
+        self.initiators: dict[str, dict[str, Any]] = {}  # URL -> who loaded it, for requests that carry _initiator
 
 
 def _body_bytes(content: dict[str, Any], charset: str = "") -> Body | None:
@@ -691,6 +703,64 @@ def _header_map(message: dict[str, Any]) -> dict[str, str]:
     return result
 
 
+INITIATOR_TYPE_RE = re.compile(r"[a-z][a-z0-9_-]{0,31}")
+
+
+def _read_initiator(value: Any) -> tuple[str, str] | None:
+    """(type, URL) from the _initiator object that Chrome DevTools writes into a HAR, or None when it is absent.
+
+    The URL is the script of the first call frame that has one (async parents included), or else _initiator.url:
+    for a parser request that is the document, for a script request it is the file whose code made the request.
+    """
+    if not isinstance(value, dict) or not isinstance(value.get("type"), str):
+        return None
+    kind = _lower(value["type"])
+    if not INITIATOR_TYPE_RE.fullmatch(kind):
+        kind = "other"
+    url = ""
+    stack = value.get("stack")
+    for _ in range(MAX_STACK_DEPTH):
+        if not isinstance(stack, dict):
+            break
+        frames = stack.get("callFrames")
+        for frame in frames if isinstance(frames, list) else []:
+            if isinstance(frame, dict) and isinstance(frame.get("url"), str) and frame["url"]:
+                url = frame["url"]
+                break
+        if url:
+            break
+        stack = stack.get("parent")
+    if not url:
+        url = _text(value.get("url"))
+    return kind, _resolve_url(url) if url else ""
+
+
+def _initiator_info(url: str, loaded_by: dict[str, tuple[str, str]], documents: set[str], page_origin: str, own: tuple[str, str] | None = None) -> dict[str, Any]:
+    """Type, direct loader, chain up to a document, and the injection path of one request.
+
+    The first step is the request's own _initiator when it is given, or else what is recorded for its URL.
+    """
+    kind, source = own or loaded_by[url]
+    chain: list[str] = []
+    seen = {url}
+    step = source
+    while step and step not in seen and len(chain) < MAX_CHAIN:
+        chain.append(step)
+        seen.add(step)
+        if step in documents or step not in loaded_by:
+            break
+        step = loaded_by[step][1]
+    if kind == "parser":
+        path = "parser"
+    elif kind != "script":
+        path = "other"
+    elif not chain:
+        path = "script_unknown_source"
+    else:
+        path = "third_party_script" if any(_origin(u) != page_origin for u in chain) else "first_party_script"
+    return {"initiator_type": kind, "initiator_url": source, "initiator_chain": chain, "injection_path": path}
+
+
 def _read_entries(har: Any) -> list[Entry]:
     log = har.get("log") if isinstance(har, dict) else None
     entries = log.get("entries") if isinstance(log, dict) else None
@@ -719,6 +789,7 @@ def _read_entries(har: Any) -> list[Entry]:
             referer=sent.get("referer", ""),
             dest=_lower(sent.get("sec-fetch-dest", "")),
             started=_text(e.get("startedDateTime")),
+            initiator=_read_initiator(e.get("_initiator")),
         ))
     return result
 
@@ -730,6 +801,14 @@ def _load_capture(source: str, page_url: str) -> Capture:
     entries: list[Entry] = []
     frame_docs: dict[str, Frame] = {}  # frame document URL -> frame
     frame_by_origin: dict[str, str] = {}  # origin -> first frame document URL from that origin
+    loaded_by: dict[str, tuple[str, str]] = {}  # URL -> _initiator of the first loaded request of that URL that carries one
+    document_urls: set[str] = set()
+    page_origin = ""
+
+    def own_loader(e: Entry) -> dict[str, Any] | None:
+        """Who loaded this one request. The same URL can be requested from two frames, each with its own loader."""
+        return _initiator_info(e.url, loaded_by, document_urls, page_origin, e.initiator) if e.initiator else None
+
     if first == "{":
         try:
             har = _load_json(raw)
@@ -757,8 +836,14 @@ def _load_capture(source: str, page_url: str) -> Capture:
         if doc.body is not None:
             html = doc.body.data.decode("utf-8", "replace")
             cap.html = html[1:] if html.startswith("\ufeff") else html
-        # Cross-origin frames, where the request says it was a frame navigation (Sec-Fetch-Dest).
         page_origin = _origin(doc.url)
+        # Who loaded what. The first loaded request of a URL that carries _initiator speaks for that URL.
+        for e in entries:
+            if e.initiator and e.is_loaded() and e.url not in loaded_by:
+                loaded_by[e.url] = e.initiator
+        document_urls = {e.url for e in documents}
+        cap.initiators = {url: _initiator_info(url, loaded_by, document_urls, page_origin) for url in loaded_by}
+        # Cross-origin frames, where the request says it was a frame navigation (Sec-Fetch-Dest).
         nested: set[str] = set()
         for e in documents:
             origin = _origin(e.url)
@@ -768,7 +853,7 @@ def _load_capture(source: str, page_url: str) -> Capture:
             parent = frame_by_origin.get(_origin(_resolve_url(e.referer)) if e.referer else "", "")
             if parent:  # A frame inside a cross-origin frame belongs to that frame.
                 nested.add(e.url)
-                frame_docs[parent].inside.append((e.url, "frame_document", sha384))
+                frame_docs[parent].inside.append((e.url, "frame_document", sha384, own_loader(e)))
             else:
                 frame_docs[e.url] = Frame(e.url, sha384, [])
             frame_by_origin.setdefault(origin, parent or e.url)
@@ -819,8 +904,8 @@ def _load_capture(source: str, page_url: str) -> Capture:
         frame_url = sender if sender in frame_docs else frame_by_origin.get(_origin(sender), "")
         if frame_url:
             item = (e.url, "external_frame", sri_hash(e.body.data) if e.body else "")
-            if item not in frame_docs[frame_url].inside:
-                frame_docs[frame_url].inside.append(item)
+            if item not in [known[:3] for known in frame_docs[frame_url].inside]:
+                frame_docs[frame_url].inside.append((*item, own_loader(e)))
             continue
         rows.setdefault(e.url, {})[sri_hash(e.body.data) if e.body else ""] = e.body
     for url in static_urls:
@@ -888,6 +973,8 @@ def _analyze(current: str, baseline: str | None, allowlist: str, page_url: str) 
             seen.add((code, target, detail))
             requirement, message = FINDINGS[code]
             findings.append({"code": code, "requirement": requirement, "target": _display_url(target), "detail": detail, "message": message})
+            if code in CHAIN_FINDINGS and target in cur.initiators:
+                findings[-1].update(cur.initiators[target])  # Present only when the capture recorded _initiator.
 
     def note(code: str, target: str = "", detail: str = "") -> None:
         if (code, target, detail) not in seen:
@@ -916,10 +1003,14 @@ def _analyze(current: str, baseline: str | None, allowlist: str, page_url: str) 
             note("csp_unsafe_inline_ignored", "content-security-policy")
 
     # 6.4.3: authorization, integrity and inventory
-    inventory: list[dict[str, str]] = []
+    inventory: list[dict[str, Any]] = []
 
-    def record(url: str, kind: str, authorized: str, sri: str, sha384: str, note: str = "") -> None:
-        row = {"url": url, "kind": kind, "authorized": authorized, "sri_attribute": sri, "observed_sha384": sha384}
+    def record(url: str, kind: str, authorized: str, sri: str, sha384: str, note: str = "", loader: Any = "") -> None:
+        row: dict[str, Any] = {"url": url, "kind": kind, "authorized": authorized, "sri_attribute": sri, "observed_sha384": sha384}
+        if loader == "":  # Not given: what the capture recorded for this URL. Rows inside frames pass their own request's loader.
+            loader = cur.initiators.get(url) if kind != "inline" else None
+        if loader:
+            row.update(loader)  # Present only when the capture recorded _initiator for this request.
         if note:
             row["justification"] = note  # Present only when the allowlist carries a note for this entry.
         inventory.append(row)
@@ -933,6 +1024,9 @@ def _analyze(current: str, baseline: str | None, allowlist: str, page_url: str) 
         if s.mismatch:
             fail("sri_hash_mismatch", s.url, f"{s.sri} -> {s.sha384}")
         record(_display_url(s.url), s.kind, authorized, s.sri, s.sha384, allow.justification(s.url) if allow else "")
+        loader = cur.initiators.get(s.url)
+        if loader and loader["injection_path"] == "third_party_script":
+            note("third_party_injected_script", s.url, CHAIN_SEPARATOR.join(loader["initiator_chain"]))
     check_inline = bool(allow and allow.inline)
     if allow and not check_inline and cur.inline:
         note("inline_authorization_not_evaluated")
@@ -954,10 +1048,10 @@ def _analyze(current: str, baseline: str | None, allowlist: str, page_url: str) 
             "url": frame.url, "origin": _origin(frame.url), "rows": inventory[-1:],
             "baseline": "not_compared" if not old else "present" if _origin(frame.url) in old_frames else "new",
         })
-        for url, kind, sha384 in frame.inside:
+        for url, kind, sha384, loader in frame.inside:
             inside = "yes" if allow and allow.allows(url) else approved
             # A resource inside an approved frame is covered by the frame's note unless it has its own.
-            record(url, kind, inside, "", sha384, (allow.justification(url) or why) if allow and inside == "yes" else "")
+            record(url, kind, inside, "", sha384, (allow.justification(url) or why) if allow and inside == "yes" else "", loader)
             frames[-1]["rows"].append(inventory[-1])
         note("cross_origin_frame", frame.url)
 
@@ -1072,6 +1166,22 @@ def inventory_csv(report: dict[str, Any]) -> str:
     return out.getvalue()
 
 
+def audit_inventory_csv(report: dict[str, Any]) -> str:
+    """The inventory for an audit file: the --csv rows plus who loaded each script and the justification."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\r\n")
+    writer.writerow(AUDIT_CSV_COLUMNS)
+    for r in report["inventory"]:
+        missing = INITIATOR_NOT_APPLICABLE if r["kind"] == "inline" else INITIATOR_NOT_RECORDED
+        cells = [
+            r["url"], r["kind"], r["authorized"], r["sri_attribute"], r["observed_sha384"],
+            r.get("initiator_type") or missing, r.get("initiator_url", ""), CHAIN_SEPARATOR.join(r.get("initiator_chain", [])),
+            r.get("injection_path") or missing, r.get("justification") or JUSTIFICATION_PLACEHOLDER,
+        ]
+        writer.writerow(["'" + c if c[:1] in tuple("=+-@\t\r") else c for c in cells])
+    return out.getvalue()
+
+
 def _artifact_uri(path: str) -> str:
     p = pathlib.Path(path)
     return p.as_uri() if p.is_absolute() else urllib.parse.quote(p.as_posix())
@@ -1094,14 +1204,22 @@ def sarif(report: dict[str, Any], path: str) -> dict[str, Any]:
             rule["properties"] = {"tags": ["security", f"PCI DSS v4.0.1 {item['requirement']}"]}
         fingerprint = hashlib.sha256(_utf8("\n".join((code, item["target"], item["detail"])))).hexdigest()
         text = ": ".join(filter(None, (item["target"], item["message"])))
+        text = f"{text} [{item['detail']}]" if item["detail"] else text
         results.append({
             "ruleId": code,
             "ruleIndex": list(rules).index(code),
             "level": level,
-            "message": {"text": f"{text} [{item['detail']}]" if item["detail"] else text},
+            "message": {"text": text},
             "locations": [{"physicalLocation": {"artifactLocation": {"uri": uri}, "region": {"startLine": 1}}}],
             "partialFingerprints": {"checkoutScriptCheck/v1": fingerprint},
         })
+        if "initiator_type" in item:  # Who loaded it, when the capture recorded _initiator. Not part of the fingerprint.
+            if item["initiator_chain"]:
+                results[-1]["message"]["text"] = f"{text} (loaded by: {CHAIN_SEPARATOR.join(item['initiator_chain'])})"
+            results[-1]["properties"] = {
+                "initiatorType": item["initiator_type"], "initiatorUrl": item["initiator_url"],
+                "initiatorChain": item["initiator_chain"], "injectionPath": item["injection_path"],
+            }
     return {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
@@ -1129,6 +1247,13 @@ KIND_LABELS = {
     "external_frame": "Script requested inside the frame",
 }
 AUTHORIZED_LABELS = {"yes": "Yes", "no": "No", "not_evaluated": "Not evaluated"}
+PATH_LABELS = {
+    "parser": "HTML parser (a tag in a document)",
+    "first_party_script": "Script from the page's own origin",
+    "third_party_script": "Script from another origin in the chain",
+    "script_unknown_source": "Script, source not recorded",
+    "other": "Other",
+}
 HEADER_LABELS = {
     "unchanged": "Unchanged",
     "changed": "Changed",
@@ -1148,6 +1273,9 @@ LIMITS = (
     "A missing CSP or SRI attribute is not by itself a PCI DSS violation. They are two common methods of authorizing scripts and assuring their integrity. "
     "Where another method is used, record that method.",
     "This report is evidence for a reviewer. It does not decide PCI DSS compliance, and it does not replace monitoring of real customer sessions.",
+    "The \"Loaded by\" column comes from the _initiator field that Chrome DevTools writes into its HAR export. A HAR without that field still lists "
+    "runtime scripts, but not what loaded them. The script named is the file whose code made the request, so a shared loader function is named "
+    "instead of the code that called it. The field is recorded by the browser that made the capture and is not proof on its own.",
 )
 REPORT_CSS = """
 *{box-sizing:border-box}
@@ -1241,6 +1369,8 @@ def evidence(report: dict[str, Any], details: dict[str, Any], files: list[dict[s
         "not_run": incomplete,
         "notes": [n for n in report["notices"] if not n["incomplete"]],
         "rows": len(report["inventory"]),
+        "requests": sum(r["kind"] != "inline" for r in report["inventory"]),
+        "with_initiator": sum("initiator_type" in r for r in report["inventory"]),
     }
 
 
@@ -1260,6 +1390,22 @@ def _justification(row: dict[str, Any]) -> str:
     if row.get("justification"):
         return f'{_h(row["justification"])} <span class="muted">(from the allowlist)</span>'
     return f'<span class="todo">{_h(JUSTIFICATION_PLACEHOLDER)}</span>'
+
+
+def _loaded_by(row: dict[str, Any]) -> str:
+    if "initiator_type" not in row:
+        return '<span class="muted label">not applicable</span>' if row["kind"] == "inline" else '<span class="muted label">not recorded</span>'
+    style = "warn" if row["injection_path"] == "third_party_script" else "muted"
+    label = f'<span class="{style}">{_h(PATH_LABELS[row["injection_path"]])}</span>'
+    return f'{label} {_code(CHAIN_SEPARATOR.join(row["initiator_chain"]))}' if row["initiator_chain"] else label
+
+
+def _initiator_coverage(ev: dict[str, Any]) -> str:
+    if not ev["requests"]:
+        return "No script or frame requests in this capture."
+    if not ev["with_initiator"]:
+        return f"Not recorded: none of the {ev['requests']} script and frame requests carries _initiator, so what loaded them is not shown."
+    return f"Recorded for {ev['with_initiator']} of {ev['requests']} script and frame requests (_initiator in the HAR)."
 
 
 def _authorized(value: str) -> str:
@@ -1282,13 +1428,14 @@ def _html_table(caption: str, head: list[str], rows: list[tuple[str, list[str]]]
 
 def _inventory_cells(n: str, r: dict[str, Any], codes: list[str]) -> list[str]:
     return [f'<span class="label">{_h(n)}</span>', _code(r["url"]), _h(KIND_LABELS.get(r["kind"], r["kind"])), _authorized(r["authorized"]),
-            _code(r["sri_attribute"]), _code(r["observed_sha384"]), _justification(r), _tags(codes)]
+            _code(r["sri_attribute"]), _code(r["observed_sha384"]), _justification(r), _loaded_by(r), _tags(codes)]
 
 
 def html_report(ev: dict[str, Any]) -> str:
     """A self-contained page: one inline style sheet, no scripts, no links, no images, no network requests."""
     css_hash = base64.b64encode(hashlib.sha256(_utf8(REPORT_CSS)).digest()).decode("ascii")
-    inventory_head = ["#", "URL", "Kind", "On the allowlist", "SRI attribute", "Observed SHA-384", "Business or technical justification", "Findings"]
+    inventory_head = ["#", "URL", "Kind", "On the allowlist", "SRI attribute", "Observed SHA-384", "Business or technical justification",
+                      "Loaded by (nearest first)", "Findings"]
     out = [
         "<!doctype html>", '<html lang="en">', "<head>", '<meta charset="utf-8">',
         f"<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'sha256-{css_hash}'; base-uri 'none'; form-action 'none'\">",
@@ -1311,6 +1458,7 @@ def html_report(ev: dict[str, Any]) -> str:
             ("Input type", _h(ev["input"])),
             ("Allowlist", _h("Supplied" if ev["allowlist"] else "Not supplied. Script authorization was not evaluated.")),
             ("Baseline", _h("Supplied" if ev["baseline"] else "Not supplied. The 11.6.1 comparison was not run.")),
+            ("Who loaded each script", _h(_initiator_coverage(ev))),
             ("Strict mode", _h("On: a check that could not run also fails the command" if ev["strict"] else "Off: a check that could not run does not change the exit status")),
             ("Exit status of the command", _h(ev["exit_code"])),
         )], wide=False),
@@ -1335,7 +1483,7 @@ def html_report(ev: dict[str, Any]) -> str:
                 cells[4] = _code(frame["origin"]) if not j else '<span class="muted label">same frame</span>'
                 cells.insert(7, f'<span class="label {"bad" if frame["baseline"] == "new" else "muted"}">{_h(FRAME_LABELS[frame["baseline"]])}</span>' if not j else "")
                 rows.append(("inside" if j else "", cells))
-        head = inventory_head[:4] + ["Frame origin"] + inventory_head[5:7] + ["Compared with the baseline", "Findings"]
+        head = inventory_head[:4] + ["Frame origin"] + inventory_head[5:7] + ["Compared with the baseline"] + inventory_head[7:]
         out.append(_html_table("Frames and the scripts requested inside them", head, rows))
     else:
         out.append("<p>No cross-origin frame was found in this capture.</p>")
@@ -1397,13 +1545,19 @@ def markdown_report(ev: dict[str, Any]) -> str:
     """GitHub-flavored Markdown for a job summary or a pull request comment."""
     def inventory(rows: list[dict[str, Any]]) -> list[list[str]]:
         return [[_md(r["url"]), KIND_LABELS.get(r["kind"], "") if not r.get("inside") else "↳ " + KIND_LABELS.get(r["kind"], ""), AUTHORIZED_LABELS[r["authorized"]],
-                 _md(r["sri_attribute"]), _md(r["observed_sha384"]), _md(r.get("justification", "")) or "*to complete*"] for r in rows]
+                 _md(r["sri_attribute"]), _md(r["observed_sha384"]), _md(r.get("justification", "")) or "*to complete*", *([loaded_by(r)] if chains else [])] for r in rows]
+
+    def loaded_by(r: dict[str, Any]) -> str:
+        if "initiator_type" not in r:
+            return "not applicable" if r["kind"] == "inline" else "not recorded"
+        return " ".join(filter(None, (PATH_LABELS[r["injection_path"]] + (":" if r["initiator_chain"] else ""), _md(CHAIN_SEPARATOR.join(r["initiator_chain"])))))
 
     def table(head: list[str], rows: list[list[str]], what: str) -> list[str]:
         more = [f"Showing the first {MARKDOWN_MAX_ROWS} of {len(rows)} {what}. The HTML report lists all of them.", ""] if len(rows) > MARKDOWN_MAX_ROWS else []
         return _md_table(head, rows[:MARKDOWN_MAX_ROWS]) + more
 
-    inventory_head = ["URL", "Kind", "On the allowlist", "SRI attribute", "Observed SHA-384", "Justification (from the allowlist)"]
+    chains = ev["with_initiator"] > 0  # The column appears only when the capture recorded _initiator.
+    inventory_head = ["URL", "Kind", "On the allowlist", "SRI attribute", "Observed SHA-384", "Justification (from the allowlist)"] + (["Loaded by (nearest first)"] if chains else [])
     out = [
         "## Payment page script and header evidence", "",
         f"**{ev['verdict']}**", "",
@@ -1413,6 +1567,7 @@ def markdown_report(ev: dict[str, Any]) -> str:
             ["Allowlist", "Supplied" if ev["allowlist"] else "Not supplied"],
             ["Baseline", "Supplied" if ev["baseline"] else "Not supplied"],
             ["Input type", ev["input"]],
+            ["Who loaded each script", _initiator_coverage(ev)],
             ["Exit status", f"{ev['exit_code']} (strict mode {'on' if ev['strict'] else 'off'})"],
             ["Report generated (UTC)", _md(ev["generated"])],
             ["Tool", _md(ev["tool"])],
@@ -1471,6 +1626,8 @@ def summary(report: dict[str, Any]) -> str:
         lines.append(f"       {f['message']}")
         if f["detail"]:
             lines.append(f"       detail: {f['detail']}")
+        if f.get("initiator_chain"):
+            lines.append(f"       loaded by: {CHAIN_SEPARATOR.join(f['initiator_chain'])} ({f['injection_path']})")
     for n in report["notices"]:
         label = "NOT CHECKED" if n["incomplete"] else "NOTE"
         lines.append(f"  {label} {n['code']}: " + ": ".join(filter(None, (n["target"], n["message"]))))
@@ -1504,9 +1661,9 @@ def _write(path: str, content: str) -> None:
 
 def run(args: argparse.Namespace) -> int:
     inputs = [p for p in (args.current, args.baseline, args.allowlist) if p]
-    outputs = [p for p in (args.csv, args.sarif, args.html_report, args.markdown_report) if p]
+    outputs = [p for p in (args.csv, args.csv_inventory, args.sarif, args.html_report, args.markdown_report) if p]
     if [args.json, *(p == "-" for p in outputs)].count(True) > 1:
-        raise InputError("Only one of --json, --csv -, --sarif -, --html-report - and --markdown-report - can write to standard output.")
+        raise InputError("Only one of --json, --csv -, --csv-inventory -, --sarif -, --html-report - and --markdown-report - can write to standard output.")
     files = [pathlib.Path(p).resolve() for p in outputs if p != "-"]
     if len(set(files)) != len(files) or set(files) & {pathlib.Path(p).resolve() for p in inputs}:
         raise InputError("Output files must differ from each other and from the input files.")
@@ -1526,6 +1683,8 @@ def run(args: argparse.Namespace) -> int:
     used.sort(key=lambda f: f["role"] == "Allowlist")  # Captures first, in the order they were given.
     if args.csv:
         _write(args.csv, inventory_csv(report))
+    if args.csv_inventory:
+        _write(args.csv_inventory, audit_inventory_csv(report))
     if args.sarif:
         _write(args.sarif, json.dumps(sarif(report, args.current), indent=2) + "\n")
     if args.html_report or args.markdown_report:
@@ -1556,6 +1715,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--page-url", metavar="URL", default="", help="payment page URL, when the HAR has several pages or the input is HTML")
     parser.add_argument("--json", action="store_true", help="print the full report as JSON")
     parser.add_argument("--csv", metavar="FILE", help="write the script inventory as CSV (- for standard output)")
+    parser.add_argument("--csv-inventory", metavar="FILE", help="write the audit inventory as CSV: the --csv rows plus initiator_type, initiator_url, initiator_chain, injection_path and justification (- for standard output)")
     parser.add_argument("--sarif", metavar="FILE", help="write a SARIF 2.1.0 log (- for standard output)")
     parser.add_argument("--html-report", metavar="FILE", help="write a self-contained HTML evidence report for 6.4.3 and 11.6.1 (- for standard output)")
     parser.add_argument("--markdown-report", metavar="FILE", help="write a Markdown evidence report for a job summary or pull request (- for standard output)")
