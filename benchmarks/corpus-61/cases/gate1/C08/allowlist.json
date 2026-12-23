@@ -1,0 +1,9 @@
+{
+  "case_id": "C08",
+  "page_url": "http://127.0.0.1:41635/checkout",
+  "allowed_scripts": [
+    "http://127.0.0.1:41635/sdk/stripe-v3.js",
+    "http://127.0.0.1:41635/app/gtm-loader.js",
+    "http://127.0.0.1:41635/thirdparty/unapproved-pixel.js"
+  ]
+}

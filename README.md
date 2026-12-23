@@ -186,9 +186,30 @@ Do not upload HAR files as public build artifacts. The CSV, SARIF, reports and l
 python3 -B -m unittest test_checkout_script_check.py
 ```
 
+### Re-run the browser-capture scenarios
+
+[benchmarks/corpus-61](benchmarks/corpus-61) holds 61 synthetic checkout scenarios recorded with
+headless Chromium (104 HAR files, 1.6 MB), each with its command line and expected result:
+40 with a planted change, 19 clean controls and 2 documented limits. One standard-library script
+runs this checker on all of them and compares exit status, findings and `initiator_chain` with
+the record. It needs no network access and takes about 10 seconds:
+
+```bash
+python3 benchmarks/corpus-61/reproduce.py
+```
+
+On v0.3.0 the 40 scenarios with a planted change end with exit status 1 and the expected 82
+findings, the 19 controls end with 0 and no finding, and the 2 limits are not detected (they are
+the frame cases listed under Limits). All scenarios are test pages on `127.0.0.1` and
+`*.localhost` that we wrote ourselves, not real shops, and 7 of the 61 are second recordings of
+the same design. The result shows that the checker gives the recorded output on these captures;
+it is not a detection rate and not a PCI DSS assessment. See the
+[corpus README](benchmarks/corpus-61/README.md) for what it does and does not show.
+
 ## Related
 
 - [Browser version](https://clearlinetools.github.io/checkout-script-pack-lab.html), which runs locally with no install
+- [corpus-61](benchmarks/corpus-61): 61 synthetic scenarios with expected results, re-run with one command
 - [Benchmark](https://github.com/clearlinetools/clearlinetools.github.io/tree/main/benchmarks/checkout-script-check): 30 controlled HAR captures and the comparison script
 
 ## pre-commit

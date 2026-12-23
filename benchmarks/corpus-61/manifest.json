@@ -1,0 +1,3505 @@
+{
+ "name": "corpus-61",
+ "description": "61 synthetic checkout scenarios for checkout-script-check: captures, command lines and expected results",
+ "license": "MIT",
+ "checker": {
+  "file": "checkout_script_check.py",
+  "version": "0.3.0",
+  "tag": "v0.3.0",
+  "sha256": "6652b3e30a03022a35aed2425df55433ad0d0eaf76e724bbfa20a52df73752a8"
+ },
+ "fields_removed_from_lab_hars": {
+  "entry": [
+   "time",
+   "cache",
+   "timings",
+   "serverIPAddress",
+   "_serverPort",
+   "_securityDetails",
+   "_monotonicTime"
+  ],
+  "request": [
+   "cookies",
+   "queryString",
+   "headersSize",
+   "bodySize",
+   "httpVersion"
+  ],
+  "request.headers": "every header except Referer and Sec-Fetch-Dest",
+  "response": [
+   "cookies",
+   "headersSize",
+   "bodySize",
+   "_transferSize",
+   "httpVersion",
+   "statusText"
+  ]
+ },
+ "groups": {
+  "gate1": {
+   "title": "Gate 1 comparison set",
+   "recorded": "2026-12-23",
+   "recorder": "generate_har_corpus.mjs: headless Chromium 159.0.8154.112 driven over CDP, one local HTTP server on 127.0.0.1",
+   "hosts": "127.0.0.1:<port>",
+   "key": "FAIL/PASS label written by the generator; finding codes from a run on 2026-12-23 of another recording; finding targets are this recording's own output (they carry its port)",
+   "cases": 30,
+   "violation": 20,
+   "control": 10,
+   "limit": 0,
+   "files": 72,
+   "har_files": 42,
+   "bytes": 183583,
+   "entries": 131,
+   "entries_with_initiator": 0
+  },
+  "multi-psp": {
+   "title": "Multi-PSP checkout lab",
+   "recorded": "2026-12-22",
+   "recorder": "lab.cjs: headless Chromium 159.0.8154.112, Playwright 1.63.0 recordHar, seven *.localhost origins",
+   "hosts": "*.localhost:8643",
+   "key": "answer key in the lab script. 19 scenarios and 22 of the 28 findings were written before the checker was first scored on them; S1 and its 6 findings were added after that run, combined from A1, C1 and B2; the not-run list of D1 was corrected from 7 to 6 scripts after the first run, from the captures",
+   "cases": 20,
+   "violation": 12,
+   "control": 6,
+   "limit": 2,
+   "files": 60,
+   "har_files": 40,
+   "bytes": 821174,
+   "entries": 720,
+   "entries_with_initiator": 0
+  },
+  "initiator": {
+   "title": "Injection-chain lab (_initiator)",
+   "recorded": "2026-12-23",
+   "recorder": "lab_initiator.cjs: headless Chromium 159.0.8154.112, Playwright 1.63.0 recordHar with the initiator of each request merged in from CDP Network.requestWillBeSent",
+   "hosts": "*.localhost:8653",
+   "key": "answer key in the lab script. The 73 initiator rows were written from how the pages are built, not from the recorded captures. 7 of the 11 scenarios reuse the expected findings of the multi-psp lab, on which the checker had already been scored; when the findings of the 4 new scenarios were written is not recorded",
+   "cases": 11,
+   "violation": 8,
+   "control": 3,
+   "limit": 0,
+   "files": 33,
+   "har_files": 22,
+   "bytes": 505115,
+   "entries": 383,
+   "entries_with_initiator": 383
+  }
+ },
+ "totals": {
+  "cases": 61,
+  "violation": 40,
+  "control": 19,
+  "limit": 2,
+  "files": 165,
+  "har_files": 104,
+  "bytes": 1509872,
+  "entries": 1234,
+  "entries_with_initiator": 383,
+  "expected_findings": 82,
+  "initiator_rows": 73,
+  "finding_chains": 17
+ },
+ "cases": [
+  {
+   "group": "gate1",
+   "id": "F01",
+   "kind": "violation",
+   "family": "dynamic_gtm_script",
+   "dir": "cases/gate1/F01",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 193,
+     "sha256": "45751fa7331c5f219f1e93d5f6129d026d4c57b02005293426cc5370367bf28d"
+    },
+    "current.har": {
+     "bytes": 6099,
+     "sha256": "cf6ef32d2ab3f017284fb944924f147042d9395cbd42d5db093049ad747f3500"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_dynamic_script",
+      "http://127.0.0.1:41635/thirdparty/unapproved-pixel.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "4e436d3671dc15771f8a032f4736be026cf4e41c5fa3e1081c8ba0bf8f7c2bce",
+    "audit_csv_sha256": "8566789a285dd9a34ec9beeb078759ee6decdd480519129db23d6ccff54ee880"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F02",
+   "kind": "violation",
+   "family": "dynamic_chat_widget",
+   "dir": "cases/gate1/F02",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 199,
+     "sha256": "338d69249d631d43dc33579618e874d801e29a82e2c6cdf955840861ad154c5c"
+    },
+    "current.har": {
+     "bytes": 5296,
+     "sha256": "3e2b53c0da7234c1ab41ac14a64ab74e33d9f9375cb69f0c3cbd4404392a2b08"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_dynamic_script",
+      "http://127.0.0.1:41635/thirdparty/support-chat-widget.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "9c03325f318886d3552a0ef83d6f1678f4a9de3887584500cd3de1923605bd07",
+    "audit_csv_sha256": "cf8021ca32db47cd6a63dc0f824dc135d8ff3463d595458ac988c6bd9e13f001"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F03",
+   "kind": "violation",
+   "family": "dynamic_abtest_script",
+   "dir": "cases/gate1/F03",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 201,
+     "sha256": "cef0502e240bcced4409c68f3fb0663cea2aa8fbd4769e4abad98fcab56c3d08"
+    },
+    "current.har": {
+     "bytes": 5279,
+     "sha256": "fe3b4af6c90204d92a661ef76ffaebfec0c3fd374dc31bca0c60f8a05bf434c1"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_dynamic_script",
+      "http://127.0.0.1:41635/thirdparty/ab-experiment.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "7bbaf1fb29f18accd3980397dd266146f17450f686a0680afcfad9411930e6d9",
+    "audit_csv_sha256": "0538e8b92512a9ab7266bb6227a254c912efbf3d8ac64900b21be42d3dd61663"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F04",
+   "kind": "violation",
+   "family": "dynamic_campaign_tracker",
+   "dir": "cases/gate1/F04",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 201,
+     "sha256": "41259c3847fe19db5f4173becf674339e29c1b5286902b6bbec92c70ef139bfb"
+    },
+    "current.har": {
+     "bytes": 5286,
+     "sha256": "8ce8c5fc413904dc46280b42f6044d443726a38702d7731a0269c06c69c09389"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_dynamic_script",
+      "http://127.0.0.1:41635/thirdparty/campaign-tracker.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "a22d027ace02c3d9c1732656342d2810bdccd3b0d61c83107efeedf1a275281d",
+    "audit_csv_sha256": "d98070cd8807dd8f2eea9c4c369aa3f784df10b38f9f80a048f35f5eb2493c0e"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F05",
+   "kind": "violation",
+   "family": "dynamic_inline_loader",
+   "dir": "cases/gate1/F05",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 146,
+     "sha256": "adbe0c93db74b72807c3358e6a8d41da4aea9690d11283aa4b345f6eb407adfd"
+    },
+    "current.har": {
+     "bytes": 4136,
+     "sha256": "8e9560ee1667d2eccfb6f42bb2d0214b3f3f4fd0a7ccbee65a009186e2e93095"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_dynamic_script",
+      "http://127.0.0.1:41635/thirdparty/unapproved-pixel.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "c48976c1d324520fa554ad6df7b179c8c4a6969e1d699d2e3ca99ba9c8b9d87d",
+    "audit_csv_sha256": "b326bc6f18869014e3b2a72389477c94c8a5d0b1192b4fd665d2a97357db20a7"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F06",
+   "kind": "violation",
+   "family": "dynamic_multi_loader",
+   "dir": "cases/gate1/F06",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 242,
+     "sha256": "025636dd198c7dc9bd6a54146a7c06196ce697870f458c9efbb24c2c4ba26f0f"
+    },
+    "current.har": {
+     "bytes": 7575,
+     "sha256": "284eff5e6659fbfcde2cbdf8be9be657557d2cea74b025aa15ac33610f1c5d11"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_dynamic_script",
+      "http://127.0.0.1:41635/thirdparty/support-chat-widget.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://127.0.0.1:41635/thirdparty/unapproved-pixel.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "a516804e366edc2599c10af177d00233e72464ef6f8e9b4cfc0787d516b14584",
+    "audit_csv_sha256": "3e8ca9199cc8eda05649f7c96cfdedc07a670125ef529255af8450f67333c009"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F07",
+   "kind": "violation",
+   "family": "script_body_tampered",
+   "dir": "cases/gate1/F07",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 194,
+     "sha256": "faf8727098b58d9add6772a01d82c78f3d6d56ba0dabdde17f9782b651fc1b45"
+    },
+    "baseline.har": {
+     "bytes": 4143,
+     "sha256": "1259accdc0616e687d7fc49cd54513b65027a28cf1364830d10408f16a939f59"
+    },
+    "current.har": {
+     "bytes": 4051,
+     "sha256": "eb5f143f8826254cdc8fa0acac2e9a08ec5caa3b2a48ffaf68d76497b1862b0f"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "missing_sri",
+      "http://127.0.0.1:41635/app/checkout-ui.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://127.0.0.1:41635/app/checkout-ui.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "4c91de4d2a5fde8a1fa9a832c272418cbb47e0e4e428e71965f38f74836237c5",
+    "audit_csv_sha256": "54ea8e24c74076b97c3638b2bc89cef45c366f98cd931f1201e0c08c9d239929"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F08",
+   "kind": "violation",
+   "family": "cdn_script_tampered",
+   "dir": "cases/gate1/F08",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 205,
+     "sha256": "eb74ca74a5ed87672738c8648bf3d2d0d3a80ad20c8d1f90960ab3579a8b6f58"
+    },
+    "baseline.har": {
+     "bytes": 4157,
+     "sha256": "cff5410cebad81e70f577dbd0004b24f9adc7ea9f3886fa4bd33a7a539c813aa"
+    },
+    "current.har": {
+     "bytes": 4026,
+     "sha256": "989f1c7a7ffba0a70727387802558a026748922cb3f94a6d82f9c1a1a25eaea6"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "missing_sri",
+      "http://127.0.0.1:41635/thirdparty/cdn-helper.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://127.0.0.1:41635/thirdparty/cdn-helper.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "a49df372b0e08eea677f8a78c7009ee05bd2c4fca0e9b5ce23f3e55d6b1e9a28",
+    "audit_csv_sha256": "0c6787ae579dec858a959829cc6d5d616a6272073f4992b87e71a037cefbdb7f"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F09",
+   "kind": "violation",
+   "family": "inline_script_tampered",
+   "dir": "cases/gate1/F09",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 145,
+     "sha256": "c04dc28cbfc77eb4c6f8a98a89cd0c129ac58c81ad1c54b6eb780eae5052d963"
+    },
+    "baseline.har": {
+     "bytes": 3054,
+     "sha256": "9b6b091e8565c875e6ddbd6f586ab6fd83d618a1c81f1cd51c191094f14f2c34"
+    },
+    "current.har": {
+     "bytes": 3872,
+     "sha256": "3e1c43d79a16b4b91bc996ace59475233d6457afa9119e926f39ef3bef8fce28"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "inline_script_changed_11_6_1",
+      "http://127.0.0.1:41635/checkout#inline-script-1"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "1fa9d9f385684b090cb5c0eedc3a49fc5756ab48804e63702d56c58f6dcb0650",
+    "audit_csv_sha256": "f303ce14e07a7d0700b575af275e9cc658261179317d62d5891b8b536d645f8b"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F10",
+   "kind": "violation",
+   "family": "header_hsts_removed_11_6_1",
+   "dir": "cases/gate1/F10",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 194,
+     "sha256": "f3aecf049f735718e218f03d5ad944ec6d63f517178f41627c444162106cc268"
+    },
+    "baseline.har": {
+     "bytes": 4143,
+     "sha256": "422cd30717c262512f750d1141771c3e1dfc8c430889fb3fc3ed2da89dd5883a"
+    },
+    "current.har": {
+     "bytes": 4002,
+     "sha256": "912985384393589b59e426aed5e3cfe4cb860b7447bfc52b02945c2964494e5f"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "header_removed_11_6_1",
+      "strict-transport-security"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "9319327a79722871be86e524f18818c96e1a123fd1a7eb88f870dd18a8f1d21c",
+    "audit_csv_sha256": "b254a04b115014e78edfcddecb0177cedd26aa8c9a848ba6144962b4ea632075"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F11",
+   "kind": "violation",
+   "family": "header_xfo_removed_11_6_1",
+   "dir": "cases/gate1/F11",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 199,
+     "sha256": "eb40b65b6208e648950f7a86ad09c9b4e7efabee6c071b444e0b1a83d34fe1d0"
+    },
+    "baseline.har": {
+     "bytes": 4151,
+     "sha256": "6d3aa24bca72b67e4b9e5428b641f68f676567841dd53ba3873eb116ae851989"
+    },
+    "current.har": {
+     "bytes": 4051,
+     "sha256": "2d152a8fa7591a6173391e8032405b9cd79f36e8e089ad731bd2338fe6caf86a"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "header_removed_11_6_1",
+      "x-frame-options"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "51e8ff6ccc9e6bfc16915347b9092e1722fc3294ff15bcc10c1cd5ffc07c3cb5",
+    "audit_csv_sha256": "a5e2cb3732f7cb16e3ce52a05e96b6a93e9ccb480d7733b00e416e2271e83b2b"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F12",
+   "kind": "violation",
+   "family": "header_csp_weakened_11_6_1",
+   "dir": "cases/gate1/F12",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 195,
+     "sha256": "423fe8d4d8bdeb8ae803ee9931eb7080b92c1dd48b58285b0ec5505360c26e6e"
+    },
+    "baseline.har": {
+     "bytes": 4137,
+     "sha256": "44de0cd18177476e623e8550d272df31568dc507defa4ce8cf31c43ad2c17a9d"
+    },
+    "current.har": {
+     "bytes": 4077,
+     "sha256": "1d19aaaa3a27a9a3b3ba13164daeed47427d1d78b362795af031548d1a263050"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "csp_unsafe_inline",
+      "content-security-policy"
+     ],
+     [
+      "header_changed_11_6_1",
+      "content-security-policy"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "1e27433d9d1c0b68f4133a25366830283deeab166766eca4432e5d5e74460a9b",
+    "audit_csv_sha256": "df1c89fbcd09ed500f85b2e10e70d95a4192ab9d582070fc16b418489f308e92"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F13",
+   "kind": "violation",
+   "family": "header_nosniff_removed_11_6_1",
+   "dir": "cases/gate1/F13",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 201,
+     "sha256": "23867c7dc1b861f58fcdfeb74f4d81aa6cc63653f0d7b04d810f2ba5e88a1135"
+    },
+    "baseline.har": {
+     "bytes": 4150,
+     "sha256": "94de9001e9ebeafc0a66c13a90acac6f28274f8ef167712f9f2ddf58dbaf99f5"
+    },
+    "current.har": {
+     "bytes": 4040,
+     "sha256": "086bc52636a4913b923295510ae61006495eaaa658870871694fea7152e102d8"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "header_removed_11_6_1",
+      "x-content-type-options"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "81e3a359ebbd122ec1fc402f2d4b96e9ca5e6421e1dec80e93fe4585d42a1a05",
+    "audit_csv_sha256": "3fbc8dee720b43b2cce233dcef10f05b2df0e3b33b165f193be48f3cc2b7e455"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F14",
+   "kind": "violation",
+   "family": "header_csp_removed_11_6_1",
+   "dir": "cases/gate1/F14",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 199,
+     "sha256": "043b8b7cd2d8ce71ca9968720cc0af4c3a06fda596f3a41c3a0c899e30fee976"
+    },
+    "baseline.har": {
+     "bytes": 4146,
+     "sha256": "64c6cd4a697eadec2e6ee2f993e18292f64e5577d7e7116c9a5ca14d30633a9d"
+    },
+    "current.har": {
+     "bytes": 3929,
+     "sha256": "5dd60f97710d874cca9949b36d74a81acaae2122ba39054163afba35584f91c3"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "header_removed_11_6_1",
+      "content-security-policy"
+     ],
+     [
+      "missing_csp",
+      "content-security-policy"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "68d9963f006c41390a78fb846f15b682cc09d7f9284c9cbb4de33d80a3742660",
+    "audit_csv_sha256": "52732beb89d98e4c17167bb48268505de6984821ec62ac123ebcfd5ef7e1753d"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F15",
+   "kind": "violation",
+   "family": "static_unauthorized_script",
+   "dir": "cases/gate1/F15",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 145,
+     "sha256": "9f912fe7365e1448568fadf8b1f36b1113592a840ed200a6fd2bf8af0ef75b06"
+    },
+    "current.har": {
+     "bytes": 4170,
+     "sha256": "81eec2be1b1d6abefc17596751fd19b5ca4fb1e9eb68b74cdcb00365fb2974e7"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_script",
+      "http://127.0.0.1:41635/thirdparty/unapproved-pixel.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "f121a168038e46523ed9c57f9a38c013de7c89d5d663e1dfaf757e1b769a6076",
+    "audit_csv_sha256": "736bded52c1bc8b0bd58e9f1e51a0b0ba439b273de8dac3ee678ccc1105a7fab"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F16",
+   "kind": "violation",
+   "family": "static_unauthorized_chat",
+   "dir": "cases/gate1/F16",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 150,
+     "sha256": "c3e98bbf55bc1723bc1f0b90bb216fe5f6003df679729d47b0fdb85813d98b0d"
+    },
+    "current.har": {
+     "bytes": 4181,
+     "sha256": "fa4a0eaa52d7c3bb18b162a80b209d5c9954e69733feb858b312f4fd28e0070c"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_script",
+      "http://127.0.0.1:41635/thirdparty/support-chat-widget.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "be946c036ec3b62a7235300e2e9bdb0559c83176d1859d6b395c2ea6e1f8ea89",
+    "audit_csv_sha256": "d07fc048cae195d17bdc7b29126d87db207bc5473879564dd914cc6efd158aef"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F17",
+   "kind": "violation",
+   "family": "missing_sri_and_no_hash",
+   "dir": "cases/gate1/F17",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 200,
+     "sha256": "523bfa61d1b2bad25009973660fcc6eb076702a1b0a89c34e0be6d7d766a9b5d"
+    },
+    "current.har": {
+     "bytes": 4009,
+     "sha256": "45af71b1fc5b6975e35f7279eca4628d7837dede1e2f6be50eab74cc94402d50"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "missing_sri",
+      "http://127.0.0.1:41635/thirdparty/cdn-helper.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "b271e5c2746d96f540e4adf8522c74784ee4c04e291d384c917e6c532b1580c6",
+    "audit_csv_sha256": "9d04c1d0bfa81b255548ad866f3a6650934ed053e12b4e53487a59c11103215b"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F18",
+   "kind": "violation",
+   "family": "weak_csp_unsafe_inline",
+   "dir": "cases/gate1/F18",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 145,
+     "sha256": "62c5453e892ad8dbf279160ad03c4b45d5c7e9b8792e9ee3f1c507a8225c0a2d"
+    },
+    "current.har": {
+     "bytes": 2936,
+     "sha256": "84c5519aedc6087d7677977b50f38f0fe67677b77d72d2569da63cd9fb8a760b"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "csp_unsafe_inline",
+      "content-security-policy"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "309a6778459736f7cd4a86497f7e63aa6c3815fafcff6366a8c3fbb0d14667b3",
+    "audit_csv_sha256": "bf7c597ba2d47464f471daa51d205e11a3e9c508e1e9a78b2a5cd60708f2919e"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F19",
+   "kind": "violation",
+   "family": "weak_csp_wildcard",
+   "dir": "cases/gate1/F19",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 146,
+     "sha256": "9d1462ee077bd4fa92b463c88957fd15d5441bca0fb709ccbc30a24f04ea4226"
+    },
+    "current.har": {
+     "bytes": 2909,
+     "sha256": "42e4d4b7a6ae4e159763265d54ee5b1896f2ffebe40763b2f02c8dea5c84efc9"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "csp_wildcard",
+      "content-security-policy"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "95daeab4e924ec3baa8b1aedc84abcf1b89bff9f3d89fffc6df142fa1078f7e2",
+    "audit_csv_sha256": "f02237ce30b00b568d31f7a8444779934916de67a9daba78917db270154ac5d7"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "F20",
+   "kind": "violation",
+   "family": "missing_csp_and_sri",
+   "dir": "cases/gate1/F20",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 152,
+     "sha256": "6a0cefb6d806d3270a5b950fbd1530a47398390613eaf33b1c8224b6b8406759"
+    },
+    "current.har": {
+     "bytes": 2674,
+     "sha256": "2071aba1e50929d7955beee39b80626978a088c73412300d13a5d9552165dcc2"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "missing_csp",
+      "content-security-policy"
+     ],
+     [
+      "missing_sri",
+      "http://127.0.0.1:41635/sdk/braintree-dropin.js"
+     ]
+    ],
+    "not_run": [],
+    "json_sha256": "142c7a95cf451964672b90451825b2b137f67e14baceb355abef0227e43959db",
+    "audit_csv_sha256": "ace36f384eee29c595de915bf64370aae87d96616280801eb76bdaed2e13a14c"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C01",
+   "kind": "control",
+   "family": "clean_stripe",
+   "dir": "cases/gate1/C01",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 194,
+     "sha256": "181acbd383262497125661dc16daa0860fd6a614eb65e2f81c67cd6b1123cde5"
+    },
+    "current.har": {
+     "bytes": 4143,
+     "sha256": "b5ad0eb2134d3dde3ce947b4b9e58ef112aebc84dc8070eeaf1202dbbf5626d3"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "d9a3e8aadebd88f0a8da381739747ed399910ad99e4a34ce39967648eb50595d",
+    "audit_csv_sha256": "b254a04b115014e78edfcddecb0177cedd26aa8c9a848ba6144962b4ea632075"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C02",
+   "kind": "control",
+   "family": "clean_adyen",
+   "dir": "cases/gate1/C02",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 199,
+     "sha256": "7dc835fd6ddb73cd801c54dbc35329744a9b1efa430692e29ddf8906638b1183"
+    },
+    "current.har": {
+     "bytes": 4151,
+     "sha256": "c1b03dbc2d0c9bc7aacbeb716154bf8baec4052027bf883e7c65822027c06fa8"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "751d38189f4f9304a79f4b22c50b3bb859f1313e01feb1de8db0ec33508a0d51",
+    "audit_csv_sha256": "a5e2cb3732f7cb16e3ce52a05e96b6a93e9ccb480d7733b00e416e2271e83b2b"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C03",
+   "kind": "control",
+   "family": "clean_mercadopago",
+   "dir": "cases/gate1/C03",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 199,
+     "sha256": "3ea3f7425b3cd7982d4f574873c7cc7eb37fe982457d407d859c604adb796abc"
+    },
+    "current.har": {
+     "bytes": 4146,
+     "sha256": "9ef21858fe57fff5895c36e85c97aa5b9b22180010dc1cf725a54399f2428fc0"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "3d1553ac48e8b1e342eea3b0154e64a6e98873b3de936e947669cfb4154341c9",
+    "audit_csv_sha256": "52732beb89d98e4c17167bb48268505de6984821ec62ac123ebcfd5ef7e1753d"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C04",
+   "kind": "control",
+   "family": "clean_braintree",
+   "dir": "cases/gate1/C04",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 201,
+     "sha256": "62aab5d80f0c70cf6e45e672daa45e26d5309e5a6e118aba36548905b3b7c978"
+    },
+    "current.har": {
+     "bytes": 4150,
+     "sha256": "5571746467375cf26b8793ee0311166dfa6b1282625cde554d34694e5c6fc659"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "08ee423bc891c5bb187ace13313dfbfd31f1665d3e3a7c621fe5deb93ed98269",
+    "audit_csv_sha256": "3fbc8dee720b43b2cce233dcef10f05b2df0e3b33b165f193be48f3cc2b7e455"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C05",
+   "kind": "control",
+   "family": "clean_paypal",
+   "dir": "cases/gate1/C05",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 195,
+     "sha256": "b43a1a8272e3134c28f82a48efe0dbed451916de7369596b6609cefd12c9cd90"
+    },
+    "current.har": {
+     "bytes": 4137,
+     "sha256": "3846c71fecc90b0344e5ec7c7fe21f0b3138d7646b2c9f41123f24f8dd036e63"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "d24d18d99c4d78429567182ec57a1992c60a6315cb2f8a365dc4bf00266765c0",
+    "audit_csv_sha256": "df1c89fbcd09ed500f85b2e10e70d95a4192ab9d582070fc16b418489f308e92"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C06",
+   "kind": "control",
+   "family": "clean_stripe_with_nonce_inline",
+   "dir": "cases/gate1/C06",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 145,
+     "sha256": "76d2819c79ea45cb97ae152655958ee042961930fdc5aa866bdd26e904a5137f"
+    },
+    "baseline.har": {
+     "bytes": 3054,
+     "sha256": "e903e07fc25a22f2dd741846c0e3d1071a021e1ffb9ac578662ae492bcb4879a"
+    },
+    "current.har": {
+     "bytes": 3054,
+     "sha256": "e903e07fc25a22f2dd741846c0e3d1071a021e1ffb9ac578662ae492bcb4879a"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "8a936a049f70c38ca25fbc714317851f3ca9b0ff240adb4825af695f11a14365",
+    "audit_csv_sha256": "5a4a22c92caa3be6cb5eb166d576251df37cb9cf903e312558b1c38371becfee"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C07",
+   "kind": "control",
+   "family": "clean_adyen_with_baseline",
+   "dir": "cases/gate1/C07",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 205,
+     "sha256": "76bfb36a10f8dbc57d4eced6985e19b39c714b02bfa817bac30b8238dbf32aa4"
+    },
+    "baseline.har": {
+     "bytes": 4157,
+     "sha256": "1e60530cb90175dad01c2513b54cc238b399590fc565290521078f865e57925a"
+    },
+    "current.har": {
+     "bytes": 4157,
+     "sha256": "1e60530cb90175dad01c2513b54cc238b399590fc565290521078f865e57925a"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "dd491d8f8e02f2293bfa8e831ffde2e7dd841bc6806d9746c575dd5e5e428080",
+    "audit_csv_sha256": "d79d5e1b1469190626a7de9f96321c4da3eae08bf9357a06f2a931db7e4e0822"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C08",
+   "kind": "control",
+   "family": "clean_authorized_dynamic_loader",
+   "dir": "cases/gate1/C08",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 254,
+     "sha256": "2ca7b12dcb9177b933e0b1d505e71a43c0a68c7ef6aed8c82146a1e6f2388e54"
+    },
+    "baseline.har": {
+     "bytes": 5283,
+     "sha256": "c920e2a6fabb4c9820b01db98cc4c7046435f04c5f83a45ba430ec328d50479d"
+    },
+    "current.har": {
+     "bytes": 5283,
+     "sha256": "c920e2a6fabb4c9820b01db98cc4c7046435f04c5f83a45ba430ec328d50479d"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "1465a926d7665eed091381e67a9c13e8d97c715c02b6a86661d6f2d99ee2d442",
+    "audit_csv_sha256": "615c0b354a6b2aa5feca265cc33ccee9aae11d79b7cab1b2efeeb300c8eda823"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C09",
+   "kind": "control",
+   "family": "clean_csp_with_report_uri",
+   "dir": "cases/gate1/C09",
+   "args": [
+    "current.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 146,
+     "sha256": "e962430401c04c6c0ce08e4d4c53ad63d7aa680800315f96e4976f1772ae962e"
+    },
+    "current.har": {
+     "bytes": 2989,
+     "sha256": "a96e6cf8326659bcdaaa99141c9fcc7172bb3bdcae04238a4f9d150cbe0896de"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "47b53dec46ab72283aa111371b9f87a0752c81e28eb2963a53b705ac5b4f562d",
+    "audit_csv_sha256": "f02237ce30b00b568d31f7a8444779934916de67a9daba78917db270154ac5d7"
+   }
+  },
+  {
+   "group": "gate1",
+   "id": "C10",
+   "kind": "control",
+   "family": "clean_multi_sdk_authorized",
+   "dir": "cases/gate1/C10",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.json"
+   ],
+   "files": {
+    "allowlist.json": {
+     "bytes": 242,
+     "sha256": "856ad01342d8b39162f91b3da33cbda472d652cc532e2e34bb7aba28f12e10ac"
+    },
+    "baseline.har": {
+     "bytes": 5284,
+     "sha256": "1fd8c4931bd2d5f7749f339ac253a67444c72511f247b9c4afdca47b3a3119a2"
+    },
+    "current.har": {
+     "bytes": 5284,
+     "sha256": "1fd8c4931bd2d5f7749f339ac253a67444c72511f247b9c4afdca47b3a3119a2"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "json_sha256": "9aa70700337b170850aaf79ec51daac1c10e27b5449d7b2ebd3795fdcfcd9265",
+    "audit_csv_sha256": "be1ede45da88cbdaffcd6a1d93ff4c05337d8a382b0b89200e7942b1a5a36b21"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "A0-hosted-fields-clean",
+   "kind": "control",
+   "family": "Hosted card fields from several PSPs",
+   "dir": "cases/multi-psp/A0-hosted-fields-clean",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19016,
+     "sha256": "1651fb52f650a9d5f536e67bb6e715334217aa2ecfa7e99a91d1fee8b21941c1"
+    },
+    "current.har": {
+     "bytes": 19016,
+     "sha256": "1a4adc1307148e474a51a35559acc9c44176a661b196348f7e3d719029b664a4"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "645e1303a2dd88fa0ced479af51b17941334563e36b09e981291a162fea0f906",
+    "audit_csv_sha256": "45a026a3fde3b90aa86bc5d164c4b7f822640750f9b55c6ff80d3fe7403669c7"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "A1-unapproved-frame-origin",
+   "kind": "violation",
+   "family": "Hosted card fields from several PSPs",
+   "dir": "cases/multi-psp/A1-unapproved-frame-origin",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19016,
+     "sha256": "c7d8f3ce44e5f8c1c2a262951232fbe53664240fcefc46ec18734a7a65ee40ff"
+    },
+    "current.har": {
+     "bytes": 20927,
+     "sha256": "a8cdb7c8282e028d3350907235f89eff3b05cd4c44a13803120871a1f93a20bf"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "new_frame_origin_11_6_1",
+      "http://evil.localhost:8643"
+     ],
+     [
+      "unauthorized_frame",
+      "http://evil.localhost:8643/overlay"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "1a900607d68e4f2849c4a2eaafa2bd884c972ed075a2ef47253e37c04d9fd0af",
+    "audit_csv_sha256": "329b45b89dd4a28f36fbaa8761a752d1d2260adc2f04412fceb2f5ef5d88fcbb"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "A2-unapproved-frame-url",
+   "kind": "violation",
+   "family": "Hosted card fields from several PSPs",
+   "dir": "cases/multi-psp/A2-unapproved-frame-url",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "ca850731131e039229572d414c75834763e4c7b792b3431f8b7bf44ecc24a039"
+    },
+    "current.har": {
+     "bytes": 19039,
+     "sha256": "c8033ec3535bb3dd2f3cf90e8af66f932cd0a46300a419369e7bc5887c920c6b"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "unauthorized_frame",
+      "http://psp-a.localhost:8643/fields/card?debug=1"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "a0174b0d419dbb77f7eace18d9259ea53c808c0453419b3d2cdb9f20577041fa",
+    "audit_csv_sha256": "217054bce0e3d6a7ed55d84cd1ab53bd5357b11eaccffe78fa8a1cae480964be"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "B1-csp-weakened",
+   "kind": "violation",
+   "family": "CSP nonce with strict-dynamic",
+   "dir": "cases/multi-psp/B1-csp-weakened",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "253229304a04bc42e853d7d2decf8f81cccdbd83d39b8e9b1464e132bc09902a"
+    },
+    "current.har": {
+     "bytes": 19008,
+     "sha256": "154b4cb4690b104f12d006c572b1e60519e9ddda6f8432387c29913e34591ffc"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "csp_unsafe_inline",
+      "content-security-policy"
+     ],
+     [
+      "csp_wildcard",
+      "content-security-policy"
+     ],
+     [
+      "header_changed_11_6_1",
+      "content-security-policy"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "b68ea6039db74412bffea7d92128ad1daa969b4707beae3ac670dae7b2c13e5a",
+    "audit_csv_sha256": "b722a4d3085ac09cdcc36fd16f719f547373f6ce6a1c0dc2e6752f9665b0343f"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "B2-headers-removed",
+   "kind": "violation",
+   "family": "CSP nonce with strict-dynamic",
+   "dir": "cases/multi-psp/B2-headers-removed",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "3b0c4970a28546eaa5b02b1eba4b46e5d613cd16d85651bfc9cca19aec98c8e6"
+    },
+    "current.har": {
+     "bytes": 18880,
+     "sha256": "a33382667d98e693c3ee960281206a0a33abe5c917edeabbbd40c43fefe00936"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "header_removed_11_6_1",
+      "strict-transport-security"
+     ],
+     [
+      "header_removed_11_6_1",
+      "x-content-type-options"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "82a3cebad1e555735505f8eedd7271b2227fa48baff513431406f67609ec5ae5",
+    "audit_csv_sha256": "45a026a3fde3b90aa86bc5d164c4b7f822640750f9b55c6ff80d3fe7403669c7"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "B3-nonce-reused",
+   "kind": "control",
+   "family": "CSP nonce with strict-dynamic",
+   "dir": "cases/multi-psp/B3-nonce-reused",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19009,
+     "sha256": "5dc6e82bc010eb07f341d77b7109ed8cb77e6afc3227f1d362d589dbd040b664"
+    },
+    "current.har": {
+     "bytes": 19009,
+     "sha256": "5fdc1a497319faf862eee59cc4fadb553c45aa3a334246ae28fa9b7e195f1bcf"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [
+     "csp_nonce_reused"
+    ],
+    "json_sha256": "7533502d4f6f22f73861924a022d4e68f7957f4c75cde7be6f55b0c6cd9e5d36",
+    "audit_csv_sha256": "45a026a3fde3b90aa86bc5d164c4b7f822640750f9b55c6ff80d3fe7403669c7"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "C1-tag-manager-new-script",
+   "kind": "violation",
+   "family": "Tag manager injection with createElement",
+   "dir": "cases/multi-psp/C1-tag-manager-new-script",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "667276128926ba1d1bcefe7a737bf58c25cdc96db297042f143f11b0d29dac46"
+    },
+    "current.har": {
+     "bytes": 20126,
+     "sha256": "f1eccb3e3a717e6e3c188cff9d54be0cedc284f3bd7bba64cbdc52d4487027ea"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "new_script_11_6_1",
+      "http://tags.localhost:8643/pixel/collect.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8643/tm.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://tags.localhost:8643/pixel/collect.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "ebd4ba04dc9a0980737e6bafc119fdd831e0afb44b8acf74e683c51abf00e64d",
+    "audit_csv_sha256": "940ce92c62e186b297d6f8f846672e3fdc97a173c802be64627ec865aa9801cc"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "C2-tag-manager-body-changed",
+   "kind": "violation",
+   "family": "Tag manager injection with createElement",
+   "dir": "cases/multi-psp/C2-tag-manager-body-changed",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "ee145644e8486b09bab6952283e05c74174ea5b686e6fdd0d282a93c68b33083"
+    },
+    "current.har": {
+     "bytes": 19076,
+     "sha256": "6c277c03ccf2517b164b39a97105f6f2c4eb4701a0602374948745a995e5516d"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8643/tm.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "ed1dd7e8ba92fdb2d4237a0974acc7afe8e3ac81b9a5a2a8965e27167b683b9c",
+    "audit_csv_sha256": "7135d9d17c15429818343de5e495df682a2a4a1217ffe4fb477bdaa0063783ed"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "C3-cache-buster-query",
+   "kind": "control",
+   "family": "Tag manager injection with createElement",
+   "dir": "cases/multi-psp/C3-cache-buster-query",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "40db4df6b5cc4892a35b935bc9c70bcaef377e6fe2ebbe05a9f2f83311dac455"
+    },
+    "current.har": {
+     "bytes": 19015,
+     "sha256": "6dcb8cdae4ebc819ace49658682b70c0bf95f40b04e6730e3ff2ab5cb3288d47"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [
+     "script_query_changed"
+    ],
+    "json_sha256": "9859573d2fea7ee4fd91cc035f6d3913ca23a9de8e80a7b2cb371e17e6a440a1",
+    "audit_csv_sha256": "4586d944339404595b25d6ba96e9849fe7cd76abef1c9b5cb599095374b827a6"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "D0-reload-200-then-304",
+   "kind": "control",
+   "family": "304 Not Modified",
+   "dir": "cases/multi-psp/D0-reload-200-then-304",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "c70daadf2d1fecb0d96ed76f0d57bb6cee25234b618600b67da0be30de6dec7a"
+    },
+    "current.har": {
+     "bytes": 35417,
+     "sha256": "091f9512ff906c310fb16fc803d552f161b147d741f7d434e43b0107a5850e05"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "6c47de23debb6b7ed0242e9a6f31a530a58d56608867b5f7f41b9bf92578d535",
+    "audit_csv_sha256": "a21f70fc55cd2029551658929efce94aff219f9bfd0e30593b4796f23a80ece7"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "D1-warm-cache-only-304",
+   "kind": "control",
+   "family": "304 Not Modified",
+   "dir": "cases/multi-psp/D1-warm-cache-only-304",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "2c870679bf003446380e496e00defcb4f601a5bafc7dd67a6303e880bad9f373"
+    },
+    "current.har": {
+     "bytes": 16732,
+     "sha256": "ebff3529c50837d9d1c2b5575423bf31560826779d51681edf25350bbd8b477c"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 1,
+    "findings": [],
+    "not_run": [
+     [
+      "script_body_not_captured",
+      "http://cdn.localhost:8643/legacy/i18n-fr.js"
+     ],
+     [
+      "script_body_not_captured",
+      "http://psp-a.localhost:8643/v3/sdk.js"
+     ],
+     [
+      "script_body_not_captured",
+      "http://psp-b.localhost:8643/3ds/sdk.js"
+     ],
+     [
+      "script_body_not_captured",
+      "http://shop.localhost:8643/assets/checkout.js"
+     ],
+     [
+      "script_body_not_captured",
+      "http://tags.localhost:8643/analytics.js?cb=1"
+     ],
+     [
+      "script_body_not_captured",
+      "http://tags.localhost:8643/tm.js"
+     ]
+    ],
+    "required_notes": [],
+    "json_sha256": "345a5fb48316332484b56e6279df848a89286abfc24eaf5786dca32ef61bf57d",
+    "audit_csv_sha256": "0b3b316c0897f918c53716a54b440d6e51361387e7a88981729f83dfc5988a12"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "D2-script-swapped-before-reload",
+   "kind": "violation",
+   "family": "304 Not Modified",
+   "dir": "cases/multi-psp/D2-script-swapped-before-reload",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "7c4e7b4606a3b9c125ceb36e89b5fb96a6a61ee42f07c9baf612f10f6e078e18"
+    },
+    "current.har": {
+     "bytes": 35876,
+     "sha256": "1c85d01219d694210de0f3f0fbb89ead2081eafb78a8542731f7e522c5b6faba"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8643/tm.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "a7659dfca1de8037deeae2760ea1c7a26a29d45d8989f908e1a7477df13bfc54",
+    "audit_csv_sha256": "263433e8ff6bf266f86617d9abf3bf16f7a0f49d3d9b83234b854da71cd0f548"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "E1-redirect-to-unapproved-host",
+   "kind": "violation",
+   "family": "Redirected script",
+   "dir": "cases/multi-psp/E1-redirect-to-unapproved-host",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19016,
+     "sha256": "62aa36c2453ae3a95b005ec020f857feeeee83c4fe0d381447e5b814cc37565e"
+    },
+    "current.har": {
+     "bytes": 19018,
+     "sha256": "47160269819432db433449a17c3a701764799f24e23ab3bbf5297a98befa076d"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "new_script_11_6_1",
+      "http://evil.localhost:8643/lib/vendor.4f2a.js"
+     ],
+     [
+      "script_removed_11_6_1",
+      "http://cdn.localhost:8643/lib/vendor.4f2a.js"
+     ],
+     [
+      "unauthorized_script",
+      "http://evil.localhost:8643/lib/vendor.4f2a.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "ef1b676d8c45d9431cc3be69e5c5da8b752f304912eb15b5f005d4fb9673d548",
+    "audit_csv_sha256": "26aa0451ef3e6d456e830229d20b305c78393f236f3f0f278394378e1e80ceb7"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "E2-redirect-target-body-changed",
+   "kind": "violation",
+   "family": "Redirected script",
+   "dir": "cases/multi-psp/E2-redirect-target-body-changed",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "3b595238deed8fa0e7561211708b1a3aaba6017586fd2b7f6a32df8742f4ceee"
+    },
+    "current.har": {
+     "bytes": 19069,
+     "sha256": "2ed7a5e98a9d314afdeb3385df3f60b3b8cbbd864379a5883df872f31c8756d5"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "script_tampered_11_6_1",
+      "http://cdn.localhost:8643/lib/vendor.4f2a.js"
+     ],
+     [
+      "sri_hash_mismatch",
+      "http://cdn.localhost:8643/lib/vendor.4f2a.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "a1f24cc34f53ceb1c348457a0de27b5d02a1b5b3571f262b41e34d2f5384b74c",
+    "audit_csv_sha256": "bd06ae23318e43dc60179cd7f6d472b55d255855e3331781b668adcc2e3063bb"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "F1-latin1-one-byte-changed",
+   "kind": "violation",
+   "family": "Latin-1 script (not UTF-8)",
+   "dir": "cases/multi-psp/F1-latin1-one-byte-changed",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "f05b10fbe8b249c570d140d1e6225c9d5ad9ac91829f0ef25a628fe3a416b0d8"
+    },
+    "current.har": {
+     "bytes": 19015,
+     "sha256": "cbbef5c22e2db5d2f8b00975d64fbe9db6ee90619b257cc740c6756be6ee9c0f"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "script_tampered_11_6_1",
+      "http://cdn.localhost:8643/legacy/i18n-fr.js"
+     ],
+     [
+      "sri_hash_mismatch",
+      "http://cdn.localhost:8643/legacy/i18n-fr.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "bbd323b5b7cadca3f15a8a8fa7a4205ed226d429b5592a8658659eb37748fb60",
+    "audit_csv_sha256": "6cc363243a5a5749daa013bfe3b06983f00fdefe05f06e8f9214c7ec2a689824"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "F2-latin1-charset-not-declared",
+   "kind": "control",
+   "family": "Latin-1 script (not UTF-8)",
+   "dir": "cases/multi-psp/F2-latin1-charset-not-declared",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 18978,
+     "sha256": "4d76513ef787367458d1999184f58cfef090fbe908b752ed142b8e440a075d86"
+    },
+    "current.har": {
+     "bytes": 18979,
+     "sha256": "e28b6a6b529dd32418298af0201e7a345663481f11b9c891806c0ad9c95e6207"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 1,
+    "findings": [],
+    "not_run": [
+     [
+      "script_body_transcoded",
+      "http://cdn.localhost:8643/legacy/i18n-fr.js"
+     ]
+    ],
+    "required_notes": [],
+    "json_sha256": "92239b29af64a80c0bb7e6ab3bc4a5b960c8c23842f178572c07cc2a842f70c2",
+    "audit_csv_sha256": "d21358e5360c8f06c3ea59fc680bdc3120ec334295070edbdcc96bee3925dcc2"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "I1-inline-script-changed",
+   "kind": "violation",
+   "family": "Inline script on the payment page",
+   "dir": "cases/multi-psp/I1-inline-script-changed",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19015,
+     "sha256": "56a0e28e2a7e43563c47625aa43dddf2cf7af6da9ad789bc6cdaff5d6cf8a0f1"
+    },
+    "current.har": {
+     "bytes": 19126,
+     "sha256": "fc37c32297cbb4cebb10e4156cb9a221b3b329fbc52907c22cc6fd8508cfc4c1"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "inline_script_changed_11_6_1",
+      "http://shop.localhost:8643/checkout#inline-script-1"
+     ],
+     [
+      "unauthorized_inline_script",
+      "http://shop.localhost:8643/checkout#inline-script-1"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "81543c039bac33a1fdb1d54d53d31bbad87be474898a8665125ee1d9a6ffbf02",
+    "audit_csv_sha256": "c9b45581da1dc1388d2c3774dc5194a71c5bd79bcfb6a66d4a25f63bd0ffe1f5"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "S1-combined-changes",
+   "kind": "violation",
+   "family": "Several changes in one capture (used for the sample report)",
+   "dir": "cases/multi-psp/S1-combined-changes",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19016,
+     "sha256": "5f57c2c8b2348e22e915ea73cfd65b7b808dc7afeaee89647facc8a564b11d15"
+    },
+    "current.har": {
+     "bytes": 21961,
+     "sha256": "6adda766d73c22f75aa5e3574938ad6fa10e9f7614d38e9c70d542153ae04938"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "header_removed_11_6_1",
+      "strict-transport-security"
+     ],
+     [
+      "new_frame_origin_11_6_1",
+      "http://evil.localhost:8643"
+     ],
+     [
+      "new_script_11_6_1",
+      "http://tags.localhost:8643/pixel/collect.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8643/tm.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://tags.localhost:8643/pixel/collect.js"
+     ],
+     [
+      "unauthorized_frame",
+      "http://evil.localhost:8643/overlay"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "cb5e47cb51a059acef19231a3ba573028b867157aa24d03e68a3433c50f6c2e1",
+    "audit_csv_sha256": "b185b97a6e999170728efc00edf7384fc01cef04118cf93059853642325e9963"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "L1-inline-only-frame-changed",
+   "kind": "limit",
+   "family": "Frame with inline scripts only",
+   "dir": "cases/multi-psp/L1-inline-only-frame-changed",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19021,
+     "sha256": "f83ed58dd9a3eb937db881e7406f176196157aa8b55ceac7ab3419ce810b328b"
+    },
+    "current.har": {
+     "bytes": 19045,
+     "sha256": "b88bcce735e024b277508a1dd9e1870d77ac3fc903c5aa42dca34a5508d46081"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "90d8bc2bd0ed720b69f13817285d89de16b993b7dd4955a34a2477d9afda796a",
+    "audit_csv_sha256": "ab56828a350982b5bfbda0c886ab3a509a077d8a8112059c7acbf4503b6abe21"
+   }
+  },
+  {
+   "group": "multi-psp",
+   "id": "L2-srcdoc-frame-added",
+   "kind": "limit",
+   "family": "Frame with inline scripts only",
+   "dir": "cases/multi-psp/L2-srcdoc-frame-added",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1170,
+     "sha256": "05c3d513cb5ead8233d3e201956f8882fb2b37fd52fb4511759234706f603ff9"
+    },
+    "baseline.har": {
+     "bytes": 19022,
+     "sha256": "801ee56897fa6f20c94b284d946ce191a013364a79d8a6cd9b2330f47e531c87"
+    },
+    "current.har": {
+     "bytes": 19166,
+     "sha256": "5c9040139b7f07277af7f24f02456946ec9150e7e8249738a6eb914563486f4b"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [],
+    "json_sha256": "8061c5d9acde1765433ff38bc73f1d0c1216bbbe69d5b3edc642f45d7bce5f61",
+    "audit_csv_sha256": "b722a4d3085ac09cdcc36fd16f719f547373f6ce6a1c0dc2e6752f9665b0343f"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "A0-hosted-fields-clean",
+   "kind": "control",
+   "family": "Hosted card fields from several PSPs",
+   "dir": "cases/initiator/A0-hosted-fields-clean",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "8b955c2fedc08f81132fda9b8adc9a7cec082073de7b9ac71c8605a6e9bfc98c"
+    },
+    "current.har": {
+     "bytes": 21728,
+     "sha256": "bdf8b2aedbb87a2846a902f43a93901202650561831a190c144fd56785ad05fe"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [],
+    "json_sha256": "b5bc8c84cc28c66cf8532a0e65be4001f5eece6d8dc4f345afd3816375a31f28",
+    "audit_csv_sha256": "e0705f7a98bd8b34a9ef1b948bfec09028bf5c37d789f782b55a2e7c3d8c386c"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "C1-tag-manager-new-script",
+   "kind": "violation",
+   "family": "Tag manager injection with createElement",
+   "dir": "cases/initiator/C1-tag-manager-new-script",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "37c7949493f2927dd5bee072a2e1291be97e6257441d091cd6edf89e2e002b18"
+    },
+    "current.har": {
+     "bytes": 23397,
+     "sha256": "235f55acffe8b3aa2a7117596ceebdc454d4bf6fd902b32632271fa025ed9f5e"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "new_script_11_6_1",
+      "http://tags.localhost:8653/pixel/collect.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8653/tm.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://tags.localhost:8653/pixel/collect.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/pixel/collect.js",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [
+     {
+      "code": "new_script_11_6_1",
+      "target": "http://tags.localhost:8653/pixel/collect.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "unauthorized_dynamic_script",
+      "target": "http://tags.localhost:8653/pixel/collect.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "json_sha256": "ab8eea1d8194159e67e6317e102e29935e24f14831c2d1eada4d4c6de0dd5a16",
+    "audit_csv_sha256": "498a7486c4816f1301ce9493b0692928e4ea4220acc04fc75ec92080d4baf4d6"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "C2-tag-manager-body-changed",
+   "kind": "violation",
+   "family": "Tag manager injection with createElement",
+   "dir": "cases/initiator/C2-tag-manager-body-changed",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "be089e3e8be5737ace3792c5c944654743684249756f76a487e3cefd478f5811"
+    },
+    "current.har": {
+     "bytes": 21789,
+     "sha256": "53c4bf1f184b8aeb1834e50ab5b4c39856ff8deebdc7f5ce4ddb6f57f55a8aa2"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8653/tm.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [],
+    "json_sha256": "470dcfe2a6aeef055c30368085e5bb98e650fbcdea8447b5d3c230cae9ff9f34",
+    "audit_csv_sha256": "936b7e3be1931f4bdf24d3c626e55e149217d9fa26da7bac698d7bb7724df1f9"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "C3-cache-buster-query",
+   "kind": "control",
+   "family": "Tag manager injection with createElement",
+   "dir": "cases/initiator/C3-cache-buster-query",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "e168b610ff0d4282203983c654aa04ff62bef7cb326780ae4987de46e90cf7e6"
+    },
+    "current.har": {
+     "bytes": 21728,
+     "sha256": "f88f47117572aa7e675a4238a11101cc5a5d9da9421b6d8a0b169aba20037d30"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [
+     "script_query_changed"
+    ],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=2",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [],
+    "json_sha256": "13db54c389c09134d851556eabfeb91aca72396783ed8a334f13bd8015eac50b",
+    "audit_csv_sha256": "15fbf1149845c50634034f3a5b3d90764bceba98a8c8db2028761a615d26f0f7"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "E1-redirect-to-unapproved-host",
+   "kind": "violation",
+   "family": "Redirected script",
+   "dir": "cases/initiator/E1-redirect-to-unapproved-host",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "83fe944c090b1bf52c5151c52d1808acdd8aa7e3195c38913d884130a741fbff"
+    },
+    "current.har": {
+     "bytes": 21731,
+     "sha256": "b4a339de7edfd92db1d42be4358fecf4f4ac525bc6d9cd296fe5d90aea5a80fa"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "new_script_11_6_1",
+      "http://evil.localhost:8653/lib/vendor.4f2a.js"
+     ],
+     [
+      "script_removed_11_6_1",
+      "http://cdn.localhost:8653/lib/vendor.4f2a.js"
+     ],
+     [
+      "unauthorized_script",
+      "http://evil.localhost:8653/lib/vendor.4f2a.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "url": "http://evil.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     }
+    ],
+    "finding_chains": [
+     {
+      "code": "new_script_11_6_1",
+      "target": "http://evil.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "code": "unauthorized_script",
+      "target": "http://evil.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     }
+    ],
+    "json_sha256": "19dd1ec275db8b4be1ec42a0970cb772a5cb662d14fa8ccd4482900db8f01be0",
+    "audit_csv_sha256": "149c6779f1ef9e32837f505b139c18c1e6fc083044c09e1e87c0a4a45334f728"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "I1-inline-script-changed",
+   "kind": "violation",
+   "family": "Inline script on the payment page",
+   "dir": "cases/initiator/I1-inline-script-changed",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "c7c53904840e3c69452c6347c5d3ba8cd132fa4a72d0b1f0c466b3851b826f89"
+    },
+    "current.har": {
+     "bytes": 21840,
+     "sha256": "b602ac6b0b6ea786be3d39978e13fee05f023ead733b7145e28718be7bd9b31e"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "inline_script_changed_11_6_1",
+      "http://shop.localhost:8653/checkout#inline-script-1"
+     ],
+     [
+      "unauthorized_inline_script",
+      "http://shop.localhost:8653/checkout#inline-script-1"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [],
+    "json_sha256": "dbb75151a280e5c3dfceb35c1e2432215c52d6fec77912c6e3e910ecdd114d9a",
+    "audit_csv_sha256": "b6cdd7bc51429345f03c3f60456fb861e415c360e9dbf667754f85ce59f81bfe"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "S1-combined-changes",
+   "kind": "violation",
+   "family": "Several changes in one capture (used for the sample report)",
+   "dir": "cases/initiator/S1-combined-changes",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "23e2edec808e7c12ee22c671e608da272fa2d068d9bab28ab8714ebb4356d54b"
+    },
+    "current.har": {
+     "bytes": 25441,
+     "sha256": "24111803b2e75936e14127edb5b858d3aedb35194a0b6512190949e758be4cd4"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "header_removed_11_6_1",
+      "strict-transport-security"
+     ],
+     [
+      "new_frame_origin_11_6_1",
+      "http://evil.localhost:8653"
+     ],
+     [
+      "new_script_11_6_1",
+      "http://tags.localhost:8653/pixel/collect.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8653/tm.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://tags.localhost:8653/pixel/collect.js"
+     ],
+     [
+      "unauthorized_frame",
+      "http://evil.localhost:8653/overlay"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/pixel/collect.js",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [
+     {
+      "code": "new_script_11_6_1",
+      "target": "http://tags.localhost:8653/pixel/collect.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "unauthorized_dynamic_script",
+      "target": "http://tags.localhost:8653/pixel/collect.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "unauthorized_frame",
+      "target": "http://evil.localhost:8653/overlay",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     }
+    ],
+    "json_sha256": "752602ca1a7cbcc7c95908a3edac797b6c969bf5913dcb02bc612c06415da9a4",
+    "audit_csv_sha256": "45fe29ad60df8bea218832478d742f1182db0bf395a360eb7f8ae5a81f9a02bb"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "N1-first-party-injects-unapproved",
+   "kind": "violation",
+   "family": "Injection chains (new for v0.3.0)",
+   "dir": "cases/initiator/N1-first-party-injects-unapproved",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "97599a71c3806594afd91d3b613e61cbead25071bd085bb6cc91cb4a1b50c369"
+    },
+    "current.har": {
+     "bytes": 23135,
+     "sha256": "474a90d999a04c0085adc066465b8fd68899e828837edfa61da35756b6f6f2be"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "new_script_11_6_1",
+      "http://evil.localhost:8653/fp/helper.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://shop.localhost:8653/assets/checkout.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://evil.localhost:8653/fp/helper.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "url": "http://evil.localhost:8653/fp/helper.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     }
+    ],
+    "finding_chains": [
+     {
+      "code": "new_script_11_6_1",
+      "target": "http://evil.localhost:8653/fp/helper.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "code": "unauthorized_dynamic_script",
+      "target": "http://evil.localhost:8653/fp/helper.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     }
+    ],
+    "json_sha256": "bc5223d8eba45f5ce3b7f54a17a4347e16ee96328c92716ea71840c709da2e7c",
+    "audit_csv_sha256": "a796b7ec8a0bdd8b2b931f34c914bbb3caf8cd820556d4032768a9acdcb82dc1"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "N2-three-hop-chain",
+   "kind": "violation",
+   "family": "Injection chains (new for v0.3.0)",
+   "dir": "cases/initiator/N2-three-hop-chain",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "9bbab8aa262a4aad43071fd8fd5edadf62f3d4e7933571071dce09e27ec9abcb"
+    },
+    "current.har": {
+     "bytes": 25368,
+     "sha256": "a766be6ef217f6935d51b9f372f68a45262600f3f8b4c9523a5a51dd3c656a7b"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "new_script_11_6_1",
+      "http://cdn.localhost:8653/loader/tag-loader.js"
+     ],
+     [
+      "new_script_11_6_1",
+      "http://evil.localhost:8653/pixel2.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8653/tm.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://cdn.localhost:8653/loader/tag-loader.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://evil.localhost:8653/pixel2.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "url": "http://cdn.localhost:8653/loader/tag-loader.js",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "url": "http://evil.localhost:8653/pixel2.js",
+      "initiator_type": "script",
+      "initiator_url": "http://cdn.localhost:8653/loader/tag-loader.js",
+      "initiator_chain": [
+       "http://cdn.localhost:8653/loader/tag-loader.js",
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [
+     {
+      "code": "new_script_11_6_1",
+      "target": "http://cdn.localhost:8653/loader/tag-loader.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "new_script_11_6_1",
+      "target": "http://evil.localhost:8653/pixel2.js",
+      "initiator_chain": [
+       "http://cdn.localhost:8653/loader/tag-loader.js",
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "unauthorized_dynamic_script",
+      "target": "http://cdn.localhost:8653/loader/tag-loader.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "unauthorized_dynamic_script",
+      "target": "http://evil.localhost:8653/pixel2.js",
+      "initiator_chain": [
+       "http://cdn.localhost:8653/loader/tag-loader.js",
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "json_sha256": "f0db5c4e68aa331ac80697c9ca9f648afe037d2ff1544a381706444d535b81f3",
+    "audit_csv_sha256": "570d16166d6e59d3a30ec79bbb6aecfc248f7fdc9d9fa02ccbc6d8ceaae13ad0"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "N3-async-injection",
+   "kind": "violation",
+   "family": "Injection chains (new for v0.3.0)",
+   "dir": "cases/initiator/N3-async-injection",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "98f7537a0ae2b3882e8be23605184c23b2bd7d13b3b013cfc94e549cbd8f18dc"
+    },
+    "current.har": {
+     "bytes": 25242,
+     "sha256": "78c7ff55c76a4ec70e87fec72c767df76cc0afbcdacef8fc6381a70d7636cdbd"
+    }
+   },
+   "expected": {
+    "exit_code": 1,
+    "exit_code_strict": 1,
+    "findings": [
+     [
+      "new_script_11_6_1",
+      "http://evil.localhost:8653/late/promise.js"
+     ],
+     [
+      "new_script_11_6_1",
+      "http://evil.localhost:8653/late/timer.js"
+     ],
+     [
+      "script_tampered_11_6_1",
+      "http://tags.localhost:8653/tm.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://evil.localhost:8653/late/promise.js"
+     ],
+     [
+      "unauthorized_dynamic_script",
+      "http://evil.localhost:8653/late/timer.js"
+     ]
+    ],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "url": "http://evil.localhost:8653/late/timer.js",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "url": "http://evil.localhost:8653/late/promise.js",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [
+     {
+      "code": "new_script_11_6_1",
+      "target": "http://evil.localhost:8653/late/promise.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "new_script_11_6_1",
+      "target": "http://evil.localhost:8653/late/timer.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "unauthorized_dynamic_script",
+      "target": "http://evil.localhost:8653/late/promise.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     },
+     {
+      "code": "unauthorized_dynamic_script",
+      "target": "http://evil.localhost:8653/late/timer.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "json_sha256": "c161e70d770be28b32522a15c58c70d5c13dab808610fc0eb1492f9251ee8990",
+    "audit_csv_sha256": "eba0c48a6f86742824aecd7a3ba3d678dfbf0a4be24e7943d0b94ad727ad422c"
+   }
+  },
+  {
+   "group": "initiator",
+   "id": "N4-approved-chain-control",
+   "kind": "control",
+   "family": "Injection chains (new for v0.3.0)",
+   "dir": "cases/initiator/N4-approved-chain-control",
+   "args": [
+    "current.har",
+    "--baseline",
+    "baseline.har",
+    "--allowlist",
+    "allowlist.txt"
+   ],
+   "files": {
+    "allowlist.txt": {
+     "bytes": 1180,
+     "sha256": "215ec9d7d1140e5854e3b0d76d49d07ccaf5f9f42a6fbf7a32e7964a740deabc"
+    },
+    "baseline.har": {
+     "bytes": 21728,
+     "sha256": "650e4d7d992e45f5f36bb8cdcf555a4fc4ca422c56946832698e6537e7bc9564"
+    },
+    "current.har": {
+     "bytes": 21728,
+     "sha256": "a48d6b64263bacbf283e30facff1d2835ce52313efa636d83f4ce534f9804b64"
+    }
+   },
+   "expected": {
+    "exit_code": 0,
+    "exit_code_strict": 0,
+    "findings": [],
+    "not_run": [],
+    "required_notes": [],
+    "initiators": [
+     {
+      "url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://psp-a.localhost:8653/v3/sdk.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://cdn.localhost:8653/lib/vendor.4f2a.js",
+      "initiator_type": "parser",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "parser"
+     },
+     {
+      "url": "http://tags.localhost:8653/tm.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/checkout",
+      "initiator_chain": [
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://psp-b.localhost:8653/3ds/sdk.js",
+      "initiator_type": "script",
+      "initiator_url": "http://shop.localhost:8653/assets/checkout.js",
+      "initiator_chain": [
+       "http://shop.localhost:8653/assets/checkout.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "first_party_script"
+     },
+     {
+      "url": "http://tags.localhost:8653/analytics.js?cb=1",
+      "initiator_type": "script",
+      "initiator_url": "http://tags.localhost:8653/tm.js",
+      "initiator_chain": [
+       "http://tags.localhost:8653/tm.js",
+       "http://shop.localhost:8653/checkout"
+      ],
+      "injection_path": "third_party_script"
+     }
+    ],
+    "finding_chains": [],
+    "json_sha256": "b5bc8c84cc28c66cf8532a0e65be4001f5eece6d8dc4f345afd3816375a31f28",
+    "audit_csv_sha256": "e0705f7a98bd8b34a9ef1b948bfec09028bf5c37d789f782b55a2e7c3d8c386c"
+   }
+  }
+ ]
+}

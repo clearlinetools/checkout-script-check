@@ -1,0 +1,7 @@
+{
+  "case_id": "F18",
+  "page_url": "http://127.0.0.1:41635/checkout",
+  "allowed_scripts": [
+    "http://127.0.0.1:41635/sdk/stripe-v3.js"
+  ]
+}

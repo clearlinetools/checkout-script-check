@@ -1,0 +1,13 @@
+# Synthetic multi-PSP checkout from repro/lab.cjs. The notes show the "entry # justification" form.
+/assets/checkout.js # First-party checkout bundle, release 2026.12 (change CHG-1042)
+http://cdn.localhost:8643/lib/vendor.4f2a.js # Pinned vendor bundle on our CDN, reached through /r/vendor
+http://cdn.localhost:8643/legacy/i18n-fr.js # Legacy French strings, served as ISO-8859-1
+http://psp-a.localhost:8643/v3/sdk.js # PSP A card SDK, needed for the hosted card fields
+http://psp-b.localhost:8643/3ds/sdk.js # PSP B 3-D Secure SDK, loaded by checkout.js
+http://tags.localhost:8643/tm.js # Tag manager container, security review SEC-77
+http://tags.localhost:8643/analytics.js?cb=* # Analytics tag loaded by the tag manager; the query is a cache buster
+http://psp-a.localhost:8643/fields/card # PSP A hosted card number field
+http://psp-a.localhost:8643/fields/cvc # PSP A hosted security code field
+http://psp-b.localhost:8643/3ds/challenge # PSP B 3-D Secure challenge and the issuer frame inside it
+http://wallet.localhost:8643/button
+sha384-WDxpABblxzzWK31QY9nSi/iIGX3HebJMM51f9ZIM8CGpxIKMX09wpPPqpOrATd6J # Inline boot script: frame messages and tag manager loader

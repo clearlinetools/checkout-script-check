@@ -1,0 +1,8 @@
+{
+  "case_id": "F08",
+  "page_url": "http://127.0.0.1:41635/checkout",
+  "allowed_scripts": [
+    "http://127.0.0.1:41635/sdk/adyen-checkout.js",
+    "http://127.0.0.1:41635/thirdparty/cdn-helper.js"
+  ]
+}
