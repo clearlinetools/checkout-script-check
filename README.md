@@ -1,5 +1,28 @@
 # checkout-script-check
 
+> `FAIL [6.4.3] unauthorized_dynamic_script: http://127.0.0.1:41635/thirdparty/unapproved-pixel.js`
+
+Which scripts ran on your payment page, and which of them did nobody approve? This reads a HAR capture offline and answers with lines like the one above, mapped to PCI DSS v4.0.1 Requirements 6.4.3 and 11.6.1. Try it on a bundled test capture (needs Python 3.9 or later, nothing to install):
+
+```bash
+git clone --depth 1 https://github.com/clearlinetools/checkout-script-check
+cd checkout-script-check
+python3 checkout_script_check.py benchmarks/corpus-61/cases/gate1/F01/current.har --allowlist benchmarks/corpus-61/cases/gate1/F01/allowlist.json
+```
+
+```text
+Page http://127.0.0.1:41635/checkout: 1 finding, 3 scripts (1 added at runtime, 0 inline, 0 inside cross-origin frames)
+  FAIL [6.4.3] unauthorized_dynamic_script: http://127.0.0.1:41635/thirdparty/unapproved-pixel.js
+       This script was requested at runtime, has no matching tag in the served HTML, and is not on the allowlist.
+  NOTE baseline_not_supplied: No baseline supplied. The 11.6.1 comparison was not run.
+```
+
+The exit code is 1. The capture is a test page on `127.0.0.1` that we wrote ourselves, not a real shop.
+
+**No install:** [drop a `.har` on the free browser version](https://clearlinetools.github.io/checkout-script-pack-lab.html). It runs locally and sends nothing.
+
+## What it does
+
 An offline command-line check for payment-page scripts and security headers. It reads a HAR capture, compares it with your allowlist and an approved baseline, and reports findings mapped to PCI DSS v4.0.1 Requirements 6.4.3 and 11.6.1.
 
 One Python file, standard library only, no network access. MIT license.
@@ -211,6 +234,17 @@ it is not a detection rate and not a PCI DSS assessment. See the
 - [Browser version](https://clearlinetools.github.io/checkout-script-pack-lab.html), which runs locally with no install
 - [corpus-61](benchmarks/corpus-61): 61 synthetic scenarios with expected results, re-run with one command
 - [Benchmark](https://github.com/clearlinetools/clearlinetools.github.io/tree/main/benchmarks/checkout-script-check): 30 controlled HAR captures and the comparison script
+
+## Free and paid
+
+Everything in this repository is free under the MIT license. We are also asking whether teams would want a paid option. Nothing paid exists yet.
+
+| | Free: this repository (MIT) | Paid: proposals only |
+|---|---|---|
+| What exists today | The CLI, the GitHub Action, the pre-commit hook and the browser version, with every check and report described in this README | Nothing is built or sold. Two proposals: a one-time audit pass ($79) for a single evidence pack covering your payment pages, and annual CI ($149/year) for repeated checks against an approved baseline |
+| Price and payment | $0. No account, no license key | Proposed prices. No order, no pre-order and no payment is taken |
+| What you can ask us | False alerts, missed cases and captures the tool cannot read | Paying by invoice, rules for a team (for example how the allowlist and the baseline are approved), or an audit summary for a reviewer or assessor. These are questions we would like to hear, not features on offer |
+| Where, and until when | [Issues](https://github.com/clearlinetools/checkout-script-check/issues), any time | The [public question form](https://github.com/clearlinetools/checkout-script-check/issues/new?template=ci-inquiry.yml) or, in private, `clearline-tools@agentmail.to`, until 2027-01-05 08:45 UTC. After that only the free column applies |
 
 ## pre-commit
 
